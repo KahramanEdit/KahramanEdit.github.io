@@ -3,1483 +3,840 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>KahramanEdit — Tüm Projeler (Public &amp; Private)</title>
-<!--
-  ═══════════════════════════════════════════════════════════════════════
-  YENİ REPO NASIL EKLENİR?
-  1) PUBLIC repo: aşağıdaki <a class="card reveal" ...> bloğunu kopyala,
-     #public-projects içindeki .grid'in en başına yapıştır ve doldur.
-     data-tags için: modules | lsposed | tools | web  (birden fazla olabilir)
-  2) PRIVATE repo: #private-projects içindeki ŞABLON bloğunu kopyala.
-  3) En üstteki .stats-row sayaçlarını ve #hint yazısını güncelle.
-  ═══════════════════════════════════════════════════════════════════════
--->
+<title>KahramanEdit — 27 Proje Tanıtım Sunumu</title>
 <style>
 :root{
-  --bg:#090b12;
-  --panel:#121725;
+  --bg:#070911;
+  --panel:#111626;
+  --panel2:#161d33;
   --text:#eef2ff;
   --muted:#9aa6c2;
   --accent:#7c5cff;
   --cyan:#48d9d0;
   --pink:#ff5ca8;
-  --sky:#38bdf8;
+  --amber:#ffc454;
+  --slide-color:#48d9d0;
 }
-*{box-sizing:border-box}
-html{scroll-behavior:auto}
-body{
-  margin:0;
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{
+  width:100%;height:100%;overflow:hidden;
   background:var(--bg);
-  background-image:radial-gradient(rgba(255,255,255,0.035) 1px, transparent 1px);
-  background-size:26px 26px;
   color:var(--text);
-  font:16px/1.6 Inter,ui-sans-serif,system-ui,sans-serif;
-  overflow-x:hidden;
-}
-nav{
-  position:fixed;
-  z-index:20;
-  top:0;
-  left:0;
-  width:100%;
-  padding:16px 6vw;
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  background:#090b12c4;
-  backdrop-filter:blur(14px);
-  border-bottom:1px solid #ffffff12;
-}
-.logo{font-weight:850;letter-spacing:.1em;font-size:15px}
-.logo span{color:var(--cyan)}
-nav .links{display:flex;align-items:center;gap:18px}
-nav a{color:var(--muted);text-decoration:none;font-size:13px;transition:color .15s}
-nav a:hover{color:var(--text)}
-
-.progress{
-  position:fixed;
-  z-index:30;
-  top:0;
-  left:0;
-  height:3px;
-  width:100%;
-  transform:scaleX(0);
-  transform-origin:left;
-  background:linear-gradient(90deg,var(--accent),var(--cyan));
+  font:16px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,sans-serif;
+  user-select:none;
 }
 
-main{width:min(1140px,86vw);margin:auto;position:relative;z-index:5}
-section{
-  min-height:68vh;
-  padding:92px 0 60px;
-  display:flex;
-  flex-direction:column;
-  justify-content:center;
-  position:relative;
+/* Arka plan ızgara + dinamik ortam ışığı */
+.bg-grid{
+  position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:radial-gradient(rgba(255,255,255,.045) 1px, transparent 1px);
+  background-size:28px 28px;
 }
-#top{
-  min-height:80vh;
-  padding-top:112px;
+.bg-glow{
+  position:fixed;inset:-20%;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(circle at 78% 35%, color-mix(in srgb, var(--slide-color) 18%, transparent), transparent 45%),
+    radial-gradient(circle at 18% 80%, rgba(124,92,255,.14), transparent 45%);
+  transition:background .7s ease;
 }
+
+/* Üst ilerleme çubuğu */
+.top-bar{
+  position:fixed;top:0;left:0;right:0;height:3px;z-index:40;
+  background:#ffffff10;
+}
+.top-fill{
+  height:100%;width:0%;
+  background:linear-gradient(90deg,var(--accent),var(--slide-color));
+  transition:width .4s cubic-bezier(.22,1,.36,1), background .5s ease;
+}
+
+/* Otomatik oynat zamanlayıcı çubuğu */
+.auto-bar{
+  position:fixed;top:3px;left:0;height:2px;width:0%;z-index:40;
+  background:var(--amber);opacity:0;
+}
+.auto-bar.running{opacity:1;animation:autoFill 6s linear infinite}
+@keyframes autoFill{from{width:0%}to{width:100%}}
+
+/* Üst HUD */
+header{
+  position:fixed;top:16px;left:4vw;right:4vw;z-index:30;
+  display:flex;justify-content:space-between;align-items:center;gap:12px;
+}
+.brand{font-weight:850;letter-spacing:.12em;font-size:13px;color:var(--text)}
+.brand span{color:var(--cyan)}
+.hud-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.hud-btn{
+  background:#111626cc;border:1px solid #ffffff1c;color:var(--text);
+  padding:7px 12px;border-radius:999px;font:600 12px/1 inherit;
+  cursor:pointer;backdrop-filter:blur(10px);
+  transition:border-color .15s, background .15s, color .15s;
+}
+.hud-btn:hover{border-color:var(--cyan);color:var(--cyan)}
+.hud-btn.active{background:rgba(255,196,84,.16);border-color:var(--amber);color:var(--amber)}
+.counter{
+  font:700 12px/1 ui-monospace,SFMono-Regular,monospace;
+  color:var(--muted);padding:7px 11px;border-radius:999px;
+  background:#111626cc;border:1px solid #ffffff14;
+}
+
+/* Slayt sahnesi */
+#deck{position:relative;width:100%;height:100%;z-index:5}
+.slide{
+  position:absolute;inset:0;
+  padding:78px 6vw 74px;
+  display:flex;align-items:center;justify-content:center;
+  opacity:0;pointer-events:none;
+  transform:translate3d(48px,0,0) scale(.98);
+  transition:opacity .48s cubic-bezier(.22,1,.36,1), transform .52s cubic-bezier(.22,1,.36,1);
+}
+.slide.prev{transform:translate3d(-48px,0,0) scale(.98)}
+.slide.active{opacity:1;pointer-events:auto;transform:translate3d(0,0,0) scale(1)}
+
+/* Kademeli giriş animasyonları */
+.slide .stagger{
+  opacity:0;transform:translateY(22px);
+  transition:opacity .5s cubic-bezier(.22,1,.36,1), transform .55s cubic-bezier(.22,1,.36,1);
+}
+.slide.active .stagger{opacity:1;transform:translateY(0)}
+.slide.active .s1{transition-delay:.06s}
+.slide.active .s2{transition-delay:.14s}
+.slide.active .s3{transition-delay:.22s}
+.slide.active .s4{transition-delay:.30s}
+.slide.active .s5{transition-delay:.38s}
+
+/* KAPAK & KAPANIŞ */
+.hero-wrap{width:min(1040px,100%);text-align:left}
 .eyebrow{
-  color:var(--cyan);
-  font-size:12px;
-  font-weight:800;
-  letter-spacing:.2em;
-  text-transform:uppercase;
-  width:fit-content;
+  display:inline-flex;align-items:center;gap:8px;
+  color:var(--slide-color);font-size:12px;font-weight:800;
+  letter-spacing:.2em;text-transform:uppercase;margin-bottom:16px;
 }
-h1{
-  font-size:clamp(40px,7.2vw,92px);
-  line-height:1.04;
-  letter-spacing:-.06em;
-  margin:18px 0 22px;
-  max-width:920px;
+.hero-title{
+  font-size:clamp(38px,6.4vw,84px);line-height:1.03;letter-spacing:-.05em;
+  font-weight:900;margin-bottom:18px;
 }
-h2{
-  font-size:clamp(30px,4.8vw,56px);
-  line-height:1.08;
-  letter-spacing:-.05em;
-  margin:12px 0 16px;
+.hero-title .grad{
+  background:linear-gradient(90deg,var(--cyan),var(--accent),var(--pink));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
 }
-p{color:var(--muted);max-width:680px;font-size:17px}
-
-/* SOL ALTTAN SAĞ ÜSTE DOĞRU AÇILMA MASKESİ */
-.reveal{
-  --p:0;
-  clip-path:inset(calc((1 - var(--p)) * 100%) calc((1 - var(--p)) * 100%) 0px 0px);
-  will-change:clip-path;
+.hero-sub{color:var(--muted);font-size:clamp(16px,1.7vw,20px);max-width:720px;margin-bottom:28px}
+.stats-strip{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:32px}
+.stat-box{
+  background:linear-gradient(145deg,#151c30,#0e1322);
+  border:1px solid #ffffff18;border-radius:18px;padding:16px 22px;min-width:140px;
 }
-.type{
-  display:inline-block;
-}
-
-.stats-row{
-  display:flex;
-  gap:12px;
-  flex-wrap:wrap;
-  margin-top:18px;
-}
-.stat-pill{
-  padding:7px 14px;
-  border-radius:999px;
-  font-size:12.5px;
-  font-weight:700;
-  background:#121725;
-  border:1px solid #ffffff18;
-  color:#dce4fa;
-}
-.stat-pill span{color:var(--cyan)}
-.stat-pill.priv span{color:#ff8ec4}
-
-.hero-actions{display:flex;gap:14px;margin-top:26px;flex-wrap:wrap}
+.stat-box b{display:block;font-size:32px;line-height:1.1;color:var(--cyan)}
+.stat-box.priv b{color:var(--pink)}
+.stat-box.acc b{color:var(--amber)}
+.stat-box small{color:var(--muted);font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.cta-row{display:flex;gap:12px;flex-wrap:wrap}
 .btn{
-  display:inline-block;
-  padding:13px 22px;
-  border-radius:999px;
-  text-decoration:none;
-  color:white;
-  background:var(--accent);
-  font-weight:700;
-  font-size:14px;
-  border:1px solid #ffffff20;
+  display:inline-flex;align-items:center;gap:8px;
+  padding:13px 22px;border-radius:999px;font-weight:700;font-size:14px;
+  text-decoration:none;cursor:pointer;border:1px solid #ffffff22;
+  background:var(--accent);color:#fff;font-family:inherit;
+  transition:transform .15s, border-color .15s;
 }
-.btn.secondary{background:#121725;color:var(--text)}
+.btn:hover{transform:translateY(-2px);border-color:#ffffff55}
+.btn.sec{background:#12182b;color:var(--text)}
 
-/* FİLTRE + ARAMA */
-.controls{
-  display:flex;
-  flex-wrap:wrap;
-  gap:10px;
-  align-items:center;
-  margin-top:26px;
+/* GENEL BAKIŞ IZGARASI (SLAYT 2) */
+.overview-wrap{width:min(1100px,100%)}
+.overview-grid{
+  display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-top:24px;
 }
-.chip{
-  padding:8px 15px;
-  border-radius:999px;
-  font-size:12.5px;
-  font-weight:700;
-  background:#121725;
-  border:1px solid #ffffff18;
-  color:var(--muted);
-  cursor:pointer;
-  font-family:inherit;
-  transition:color .15s,border-color .15s,background .15s;
+.cat-card{
+  background:linear-gradient(145deg,#151c30,#0f1423);
+  border:1px solid #ffffff16;border-radius:20px;padding:20px 18px;
+  cursor:pointer;transition:transform .18s, border-color .18s;
 }
-.chip:hover{color:var(--text);border-color:#ffffff2e}
-.chip.active{
-  background:rgba(72,217,208,.14);
-  color:var(--cyan);
-  border-color:rgba(72,217,208,.4);
-}
-.chip .n{opacity:.55;font-weight:600;margin-left:4px}
-.search-wrap{position:relative;flex:1 1 200px;max-width:320px;min-width:170px}
-.search-wrap input{
-  width:100%;
-  padding:9px 14px;
-  border-radius:999px;
-  background:#0d1220;
-  border:1px solid #ffffff18;
-  color:var(--text);
-  font:inherit;
-  font-size:13px;
-  outline:none;
-  transition:border-color .15s;
-}
-.search-wrap input:focus{border-color:rgba(72,217,208,.45)}
-.search-wrap input::placeholder{color:#6f7d9c}
-.card.is-hidden{display:none!important}
-.empty-state{
-  display:none;
-  margin-top:18px;
-  padding:26px;
-  border:1px dashed #ffffff22;
-  border-radius:18px;
-  color:var(--muted);
-  font-size:14px;
-  text-align:center;
-}
+.cat-card:hover{transform:translateY(-4px);border-color:var(--cyan)}
+.cat-card .ic{font-size:28px;margin-bottom:10px;display:block}
+.cat-card h3{font-size:15px;margin-bottom:4px}
+.cat-card .cnt{font-size:28px;font-weight:900;color:var(--cyan);margin:6px 0}
+.cat-card.priv .cnt{color:var(--pink)}
+.cat-card p{font-size:12px;color:var(--muted);line-height:1.45}
 
-.grid{
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:18px;
-  margin-top:30px;
+/* PROJE SLAYTI (2 SÜTUN) */
+.proj-layout{
+  width:min(1140px,100%);
+  display:grid;grid-template-columns:1.12fr .95fr;gap:34px;align-items:center;
 }
-.card{
-  background:linear-gradient(145deg,#171f31,#101522);
-  border:1px solid #ffffff16;
-  border-radius:22px;
-  padding:24px;
-  display:flex;
-  flex-direction:column;
-  justify-content:space-between;
-  min-height:275px;
-  text-decoration:none;
-  color:inherit;
-  transition:border-color .2s ease;
-}
-a.card:hover{
-  border-color:rgba(72, 217, 208, 0.48);
-}
-.card.private-card{
-  background:linear-gradient(145deg,#1a1729,#101320);
-  border-color:rgba(255, 92, 168, 0.22);
-  cursor:default;
-}
-.card-top{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  margin-bottom:14px;
-  gap:8px;
-}
-.card .symbol{font-size:24px}
-.badges{
-  display:flex;
-  align-items:center;
-  gap:6px;
-  flex-wrap:wrap;
-  justify-content:flex-end;
-}
+.badges{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
 .badge{
-  font-size:10px;
-  font-weight:800;
-  letter-spacing:.1em;
-  text-transform:uppercase;
-  padding:4px 8px;
-  border-radius:999px;
-  background:rgba(72, 217, 208, 0.12);
-  color:var(--cyan);
-  border:1px solid rgba(72, 217, 208, 0.28);
-  white-space:nowrap;
+  font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
+  padding:5px 11px;border-radius:999px;
+  background:color-mix(in srgb, var(--slide-color) 15%, transparent);
+  color:var(--slide-color);
+  border:1px solid color-mix(in srgb, var(--slide-color) 36%, transparent);
 }
-.badge.lang{
-  background:rgba(124, 92, 255, 0.14);
-  color:#b6a4ff;
-  border-color:rgba(124, 92, 255, 0.32);
+.badge.pub{background:rgba(72,217,208,.12);color:var(--cyan);border-color:rgba(72,217,208,.32)}
+.badge.priv{background:rgba(255,92,168,.15);color:#ff8ec4;border-color:rgba(255,92,168,.38)}
+.badge.num{background:#ffffff0d;color:var(--muted);border-color:#ffffff1c}
+
+.proj-title{
+  font-size:clamp(26px,3.6vw,48px);line-height:1.08;letter-spacing:-.04em;
+  font-weight:900;margin-bottom:14px;word-break:break-word;
 }
-.badge.pink{
-  background:rgba(255, 92, 168, 0.14);
-  color:#ff8ec4;
-  border-color:rgba(255, 92, 168, 0.34);
+.proj-title .em{margin-right:10px}
+.proj-short{
+  font-size:clamp(15px,1.45vw,18px);color:#d7e0f7;margin-bottom:18px;line-height:1.55;
 }
-.badge.new{
-  background:rgba(255, 196, 84, 0.14);
-  color:#ffc454;
-  border-color:rgba(255, 196, 84, 0.34);
+.proj-detail{
+  font-size:14px;color:var(--muted);line-height:1.65;
+  padding:14px 16px;border-left:3px solid var(--slide-color);
+  background:#111626a8;border-radius:0 14px 14px 0;margin-bottom:20px;
 }
-.card h3{
-  margin:0 0 8px;
-  font-size:18.5px;
-  line-height:1.25;
-  word-break:break-word;
-  color:var(--text);
+.tech-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+.tech-pill{
+  font-size:12px;font-weight:600;color:#c7d2f0;
+  padding:5px 11px;border-radius:8px;background:#ffffff0a;border:1px solid #ffffff14;
 }
-.card-short{
-  font-size:14px;
-  line-height:1.5;
-  margin:0 0 12px;
-  color:#cbd5f1;
+.link-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.gh-link{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:10px 18px;border-radius:999px;font-size:13px;font-weight:700;
+  text-decoration:none;color:#081018;background:var(--cyan);
+  transition:transform .15s, filter .15s;
 }
-.card-long{
-  font-size:12.8px;
-  line-height:1.55;
-  color:var(--muted);
-  padding-left:10px;
-  border-left:2px solid rgba(72, 217, 208, 0.35);
-  margin-bottom:14px;
-}
-.card-long.private-long{
-  border-left-color:rgba(255, 92, 168, 0.38);
-}
-.card-purpose{
-  font-size:12.5px;
-  color:#cfd8f3;
-  padding-top:11px;
-  border-top:1px solid #ffffff12;
-}
-.card-purpose strong{
-  color:var(--cyan);
-  font-weight:700;
-}
-.card-purpose.private-foot strong{
-  color:#ff8ec4;
+.gh-link:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.priv-note{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:10px 16px;border-radius:999px;font-size:13px;font-weight:700;
+  color:#ff8ec4;background:rgba(255,92,168,.12);border:1px solid rgba(255,92,168,.3);
 }
 
-footer{
-  padding:36px 6vw;
-  color:var(--muted);
-  border-top:1px solid #ffffff15;
-  text-align:center;
-  position:relative;
-  z-index:5;
-  font-size:14px;
+/* SAĞ VİTRİN: EN ÇARPICI ÖZELLİK KARTI */
+.killer-card{
+  position:relative;overflow:hidden;
+  background:linear-gradient(155deg,#182038,#0d1221 70%);
+  border:1.5px solid color-mix(in srgb, var(--slide-color) 48%, #ffffff18);
+  border-radius:26px;padding:30px 28px;
+  box-shadow:0 24px 60px rgba(0,0,0,.45), 0 0 42px color-mix(in srgb, var(--slide-color) 16%, transparent);
 }
-footer a{color:var(--cyan);text-decoration:none}
-
-/* KAYDIRMA ESNASINDA KENARLARDA PARTİKÜL VE DALGA ÇİZEN CANVAS */
-#fx-canvas{
-  position:fixed;
-  inset:0;
-  z-index:35;
+.killer-card::before{
+  content:"";position:absolute;top:-60px;right:-60px;width:190px;height:190px;
+  border-radius:50%;
+  background:radial-gradient(circle, color-mix(in srgb, var(--slide-color) 32%, transparent), transparent 68%);
   pointer-events:none;
 }
-
-/* TÜM AKTİF MOUSE İMLEÇLERİ VE ÇERÇEVELERİ İÇİN KATMAN */
-#cursor-layer{
-  position:fixed;
-  inset:0;
-  z-index:50;
-  pointer-events:none;
-  overflow:hidden;
+.killer-tag{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:11px;font-weight:900;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--amber);background:rgba(255,196,84,.12);
+  border:1px solid rgba(255,196,84,.34);padding:5px 12px;border-radius:999px;
+  margin-bottom:20px;
+}
+.killer-metric{
+  font-size:clamp(34px,4.5vw,60px);font-weight:950;line-height:1.02;
+  letter-spacing:-.04em;color:var(--slide-color);
+  margin-bottom:6px;
+  text-shadow:0 0 28px color-mix(in srgb, var(--slide-color) 35%, transparent);
+}
+.killer-sublabel{
+  font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--muted);margin-bottom:18px;
+}
+.killer-text{
+  font-size:clamp(15px,1.5vw,18px);line-height:1.55;color:#eef2ff;font-weight:600;
 }
 
-.drag-box{
-  position:fixed;
-  left:0;
-  top:0;
-  pointer-events:none;
-  border:1.5px dashed rgba(72, 217, 208, 0.72);
-  background:rgba(124, 92, 255, 0.05);
-  border-radius:6px;
-  opacity:0;
-  will-change:transform,width,height,opacity;
+/* Alt kontrol çubuğu */
+footer.nav-bar{
+  position:fixed;bottom:16px;left:4vw;right:4vw;z-index:30;
+  display:flex;justify-content:space-between;align-items:center;gap:12px;
 }
-.drag-box::after{
-  content:"";
-  position:absolute;
-  left:-4px;
-  bottom:-4px;
-  width:8px;
-  height:8px;
-  background:var(--cyan);
-  border:1.5px solid #090b12;
-  border-radius:2px;
-  box-shadow:0 0 8px var(--cyan);
+.hint-keys{font-size:12px;color:var(--muted)}
+.hint-keys kbd{
+  background:#151c30;border:1px solid #ffffff20;border-radius:6px;
+  padding:2px 6px;font:700 11px ui-monospace,monospace;color:#dce4fa;margin:0 2px;
 }
+.nav-arrows{display:flex;gap:8px}
+.arr-btn{
+  width:42px;height:42px;border-radius:50%;
+  background:#12182bcc;border:1px solid #ffffff20;color:var(--text);
+  font-size:18px;cursor:pointer;display:grid;place-items:center;
+  backdrop-filter:blur(10px);transition:border-color .15s, transform .15s;
+}
+.arr-btn:hover{border-color:var(--cyan);transform:scale(1.06)}
 
-.cursor-item{
-  position:fixed;
-  left:0;
-  top:0;
-  width:25px;
-  height:25px;
-  pointer-events:none;
-  opacity:0;
-  filter:drop-shadow(0 3px 8px rgba(72, 217, 208, 0.55));
-  will-change:transform,opacity;
+/* Izgara (Overview) Modalı */
+#grid-modal{
+  position:fixed;inset:0;z-index:60;
+  background:#070911f0;backdrop-filter:blur(16px);
+  padding:70px 5vw 40px;overflow-y:auto;
+  display:none;
 }
-.cursor-item svg{
-  width:100%;
-  height:100%;
-  overflow:visible;
+#grid-modal.open{display:block}
+.gm-head{
+  display:flex;justify-content:space-between;align-items:center;
+  margin-bottom:20px;max-width:1200px;margin-inline:auto;
 }
-.cursor-item .arrow-body{
-  fill:#ffffff;
-  stroke:#090b12;
-  stroke-width:1.8;
-  stroke-linejoin:round;
+.gm-list{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
+  gap:12px;max-width:1200px;margin-inline:auto;
 }
-.cursor-item .arrow-badge{
-  fill:var(--cyan);
+.gm-item{
+  background:#121728;border:1px solid #ffffff16;border-radius:14px;
+  padding:13px 14px;cursor:pointer;transition:border-color .15s, transform .15s;
 }
+.gm-item:hover,.gm-item.cur{border-color:var(--cyan);transform:translateY(-2px)}
+.gm-item.priv{border-color:rgba(255,92,168,.28)}
+.gm-item small{display:block;font-size:10px;font-weight:800;letter-spacing:.1em;color:var(--muted);margin-bottom:4px}
+.gm-item b{font-size:13.5px;display:block;color:var(--text);margin-bottom:4px}
+.gm-item span{font-size:11.5px;color:var(--cyan)}
+.gm-item.priv span{color:#ff8ec4}
 
-/* RAHATSIZ ETMEYEN KENAR FX MOUSE'LARI */
-.fx-cursor{
-  position:fixed;
-  left:0;
-  top:0;
-  pointer-events:none;
-  opacity:0;
-  will-change:transform,opacity;
-  display:flex;
-  align-items:flex-start;
+@media(max-width:920px){
+  .proj-layout{grid-template-columns:1fr;gap:18px}
+  .overview-grid{grid-template-columns:repeat(2,1fr)}
+  .killer-card{padding:22px 20px}
+  .slide{padding:68px 5vw 72px;align-items:flex-start;overflow-y:auto}
+  .hint-keys{display:none}
 }
-.fx-cursor svg{
-  width:16px;
-  height:16px;
-  overflow:visible;
-  transition:transform 0.14s cubic-bezier(.2,1.4,.4,1);
-}
-.fx-cursor.clicking svg{
-  transform:scale(0.8);
-}
-.fx-tag{
-  margin-left:3px;
-  margin-top:10px;
-  padding:1px 5px;
-  border-radius:999px;
-  font-size:8px;
-  font-weight:700;
-  letter-spacing:.08em;
-  background:rgba(13, 17, 29, 0.72);
-  backdrop-filter:blur(4px);
-  white-space:nowrap;
-  opacity:0.78;
-}
-
-.hint{
-  position:fixed;
-  right:22px;
-  bottom:18px;
-  color:#9aa6c2;
-  background:#111827dd;
-  border:1px solid #ffffff18;
-  padding:9px 13px;
-  border-radius:12px;
-  font-size:12px;
-  z-index:15;
-}
-@media(max-width:900px){
-  .grid{grid-template-columns:repeat(2,1fr)}
-}
-@media(max-width:640px){
-  .grid{grid-template-columns:1fr}
-  .grid .card{min-height:auto}
-  nav .links{gap:10px}
-  .hint{display:none}
-  section{min-height:58vh;padding:70px 0 46px}
-  #top{min-height:74vh;padding-top:96px}
-}
-@media(prefers-reduced-motion:reduce){
-  *{scroll-behavior:auto!important}
+@media(max-width:520px){
+  .overview-grid{grid-template-columns:1fr}
+  .hud-btn span.lbl{display:none}
 }
 </style>
 </head>
 <body>
 
-<div class="progress" id="progress"></div>
+<div class="bg-grid"></div>
+<div class="bg-glow"></div>
+<div class="top-bar"><div class="top-fill" id="top-fill"></div></div>
+<div class="auto-bar" id="auto-bar"></div>
 
-<nav>
-  <div class="logo">KAHRAMAN<span>EDIT</span></div>
-  <div class="links">
-    <a href="#public-projects">Açık Kaynak</a>
-    <a href="#private-projects">Özel Projeler</a>
+<header>
+  <div class="brand">KAHRAMAN<span>EDIT</span> · SUNUM</div>
+  <div class="hud-right">
+    <button class="hud-btn" id="btn-auto" title="Otomatik Oynat (P)">▶ <span class="lbl">Otomatik</span></button>
+    <button class="hud-btn" id="btn-grid" title="Tüm Slaytlar (G)">⊞ <span class="lbl">Harita</span></button>
+    <button class="hud-btn" id="btn-fs" title="Tam Ekran (F)">⛶ <span class="lbl">Tam Ekran</span></button>
+    <div class="counter" id="counter">01 / 30</div>
   </div>
-</nav>
+</header>
 
-<canvas id="fx-canvas" aria-hidden="true"></canvas>
-<div id="cursor-layer" aria-hidden="true"></div>
+<main id="deck"></main>
 
-<div class="hint" id="hint">Aşağı / yukarı kaydır · 27 proje</div>
-
-<main>
-  <section id="top">
-    <div class="eyebrow reveal">GitHub / KahramanEdit · Proje Portfolyosu</div>
-    <h1>
-      <span class="type reveal">AÇIK KAYNAK &amp;</span><br>
-      <span class="type reveal">ÖZEL PROJELERİM.</span>
-    </h1>
-    <p class="reveal">Android kernel, Magisk, KernelSU ve LSPosed modüllerinden özel yazılım araçlarına kadar geliştirdiğim tüm halka açık ve gizli depolarımın kısa ve detaylı özetleri.</p>
-    <div class="stats-row reveal">
-      <div class="stat-pill">Toplam: <span>27 Proje</span></div>
-      <div class="stat-pill">Public: <span>22</span></div>
-      <div class="stat-pill priv">Private: <span>5</span></div>
-    </div>
-    <div class="hero-actions">
-      <a class="btn reveal" href="#public-projects">Projeleri İncele</a>
-      <a class="btn secondary reveal" href="https://github.com/KahramanEdit" target="_blank" rel="noopener">GitHub Profili ↗</a>
-    </div>
-  </section>
-
-  <section id="public-projects">
-    <div class="eyebrow reveal">01 / Halka Açık Depolar (22 Public Repo)</div>
-    <h2>
-      <span class="type reveal">Açık kaynak modüller</span><br>
-      <span class="type reveal">ve geliştirici araçları.</span>
-    </h2>
-    <p class="reveal">Kaynak kodlarına doğrudan erişebileceğin halka açık GitHub depolarım; kartlara tıklayarak ilgili depoya gidebilirsin.</p>
-
-    <div class="controls reveal">
-      <button class="chip active" data-filter="all">Tümü <span class="n">22</span></button>
-      <button class="chip" data-filter="modules">KernelSU / Magisk <span class="n">10</span></button>
-      <button class="chip" data-filter="lsposed">LSPosed <span class="n">6</span></button>
-      <button class="chip" data-filter="tools">Araçlar <span class="n">3</span></button>
-      <button class="chip" data-filter="web">Web / Eklenti <span class="n">3</span></button>
-      <div class="search-wrap">
-        <input id="repo-search" type="search" placeholder="Repo ara: rgb, kamera, zram…" aria-label="Repo ara" autocomplete="off">
-      </div>
-    </div>
-
-    <div class="grid">
-
-      <!-- ══════════════ YENİ EKLENENLER (en yeni → eski) ══════════════ -->
-
-      <a class="card reveal" data-tags="lsposed" href="https://github.com/KahramanEdit/RedMagic-Trigger-Unlocker" target="_blank" rel="noopener">
-        <div>
-          <div class="card-top">
-            <span class="symbol">🎮</span>
-            <div class="badges">
-              <span class="badge lang">LSPosed</span>
-              <span class="badge">PUBLIC</span>
-              <span class="badge new">YENİ</span>
-            </div>
-          </div>
-          <h3>RedMagic-Trigger-Unlocker</h3>
-          <p class="card-short">Evidence-based trigger, sensitivity and lock unlocker for RedMagic 11 Pro. Every feature is individually toggleable.</p>
-          <div class="card-long">🎮 TGK omuz tuşu kilitleri, 2× Rapid Fire, AI Trigger, ZTE feature flag ve makro aralığı — her hook, decompile edilmiş kaynak + canlı cihaz çıktısıyla kanıtlanmış. Ayrıca jiroskop/fare hassasiyeti çarpanları ve GameSpace zaman kilitleri. v1.1.0 · ~29 KB pure Java/Xposed.</div>
-        </div>
-        <div class="card-purpose"><strong>Açık Kaynak:</strong> GitHub reposunu görüntüle ↗</div>
-      </a>
-
-      <a class="card reveal" data-tags="modules tools" href="https://github.com/KahramanEdit/Nubia-Stock-Restorer" target="_blank" rel="noopener">
-        <div>
-          <div class="card-top">
-            <span class="symbol">🔄</span>
-            <div class="badges">
-              <span class="badge lang">Magisk / KernelSU</span>
-              <span class="badge">PUBLIC</span>
-              <span class="badge new">YENİ</span>
-            </div>
-          </div>
-          <h3>Nubia-Stock-Restorer</h3>
-          <p class="card-short">One-click 5x parallel factory version restorer &amp; persistent boot-time update blocker for Nubia / RedMagic system apps (Android 16 / Root).</p>
-          <div class="card-long">🔄 Nubia/RedMagic sistem uygulamalarını fabrika sürümüne 5 paralel iş parçacığıyla geri döndürür (uninstall-system-updates + fallback install-multiple -d) ve /data/adb/service.d üzerindeki watchdog ile her açılışta + 15 dakikada bir sessiz güncellemeleri geri alır. LSPosed hook'larının bozulmasını engeller.</div>
-        </div>
-        <div class="card-purpose"><strong>Açık Kaynak:</strong> GitHub reposunu görüntüle ↗</div>
-      </a>
-
-      <a class="card reveal" data-tags="tools" href="https://github.com/KahramanEdit/redmagic11-dual-a2dp-port" target="_blank" rel="noopener">
-        <div>
-          <div class="card-top">
-            <span class="symbol">🔊</span>
-            <div class="badges">
-              <span class="badge lang">Reverse Eng.</span>
-              <span class="badge">PUBLIC</span>
-              <span class="badge new">YENİ</span>
-            </div>
-          </div>
-          <h3>redmagic11-dual-a2dp-port</h3>
-          <p class="card-short">Porting Xiaomi Mi17's Dual-A2DP (multi_a2dp) feature to RedMagic 11 Pro. Reverse-engineering findings + help wanted.</p>
-          <div class="card-long">🔊 Aynı anda iki Bluetooth kulaklığa ses gönderme (multi_a2dp / Dual-A2DP) özelliğini RedMagic 11 Pro'ya taşıma denemesi. Tersine mühendislik bulguları, framework farkları ve topluluktan yardım çağrısı içeren araştırma deposu.</div>
-        </div>
-        <div class="card-purpose"><strong>Açık Kaynak:</strong> GitHub reposunu görüntüle ↗</div>
-      </a>
-
-      <a class="card reveal" data-tags="modules" href="https://github.com/KahramanEdit/NX809J-CPU-Cluster-Lock" target="_blank" rel="noopener">
-        <div>
-          <div class="card-top">
-            <span class="symbol">⚙️</span>
-            <div class="badges">
-              <span class="badge lang">Magisk / KernelSU</span>
-              <span class="badge">PUBLIC</span>
-              <span class="badge new">YENİ</span>
-            </div>
-          </div>
-          <h3>NX809J-CPU-Cluster-Lock</h3>
-          <p class="card-short">Smart 2-stage thermal &amp; frequency clamp Magisk/KernelSU module for Nubia RedMagic 11 Pro (NX809J) to eliminate V-dip throttling.</p>
-          <div class="card-long">⚙️ RedMagic 11 Pro'da ani voltaj düşüşü (V-dip) kaynaklı frekans kırpmalarını engelleyen iki aşamalı termal + frekans sınırlama modülü. Sıcaklık eşiklerine göre cluster bazlı çalışır; oyun sırasında performans düşüşünü engellemeyi hedefler.</div>
-        </div>
-        <div class="card-purpose"><strong>Açık Kaynak:</strong> GitHub reposunu görüntüle ↗</div>
-      </a>
-
-      <a class="card reveal" data-tags="web" href="https://github.com/KahramanEdit/AI-Chat-Summarizer" target="_blank" rel="noopener">
-        <div>
-          <div class="card-top">
-            <span class="symbol">🤖</span>
-            <div class="badges">
-              <span class="badge lang">JS / Ext</span>
-              <span class="badge">PUBLIC</span>
-              <span class="badge new">YENİ</span>
-            </div>
-          </div>
-          <h3>AI-Chat-Summarizer</h3>
-          <p class="card-short">One-click Manifest V3 browser extension to extract, summarize, and copy AI conversations (DeepSeek, Gemini, Claude, Copilot, ChatGPT) into structured handoff notes.</p>
-          <div class="card-long">🤖 DeepSeek, Gemini, Claude, Copilot ve ChatGPT sohbetlerini tek tıkla ayıklayıp yapılandırılmış "handoff notuna" çeviren Manifest V3 tarayıcı eklentisi. Uzun konuşmaları başka bir modele taşımak veya arşivlemek için tasarlandı.</div>
-        </div>
-        <div class="card-purpose"><strong>Açık Kaynak:</strong> GitHub reposunu görüntüle ↗</div>
-      </a>
-
-      <a class="card reveal" data-tags="web" href="https://github.com/KahramanEdit/KahramanEdit.github.io" target="_blank" rel="noopener">
-        <div>
-          <div class="card-top">
-            <span class="symbol">🌐</span>
-            <div class="badges">
-              <span class="badge lang">HTML / JS</span>
-              <span class="badge">PUBLIC</span>
-            </div>
-          </div>
-          <h3>KahramanEdit.github.io</h3>
-          <p class="card-short">Bu sayfanın kaynağı — tüm public ve private depoların tanıtım portfolyosu (GitHub Pages).</p>
-          <div class="card-long">🌐 Tek dosyalık portfolyo: koyu tema, kaydırma ile sol alttan açılan clip-path reveal animasyonları, canvas partikül/ribbon efektleri, sahte imleç katmanı, repo filtreleme ve canlı arama. Bağımlılık yok, build yok.</div>
-        </div>
-        <div class="card-purpose"><strong>Açık Kaynak:</strong> GitHub reposunu görüntüle ↗</div>
-      </a>
-
-      <!-- ══════════════ MEVCUT PROJELER ══════════════ -->
-
-      <a class="card reveal" data-tags="web" href="https://github.com/KahramanEdit/Panoramic-Wide" target="_blank" rel="noopener">
-        <div>
-          <div class="card-top">
-            <span class="symbol">🧠</span>
-            <div class="badges">
-              <span class="badge lang">Repo</span>
-              <span class="badge">PUBLIC</span>
-            </div>
-          </div>
-          <h3>Panoramic-Wide</h3>
-          <p class="card-short">Stretch any web video to 32:9 ultra-wide without distorting the center. Manifest V3 Chrome extension by Clenix / Kahraman.</p>
-          <div class="card-long">🎮 Panoramic Wide Stretch any web video to 32:9 ultra-wide without distorting the center. 🎯 Center-preserving stretch Only the edges are warped, the middle stays untouched. 🎚️ Adjustable safe zone Protect 20% – 90% of the center of the video. ⌨️ Quick toggle Press Alt + S anytime to enable...</div>
-        </div>
-        <div class="card-purpose"><strong>Açık Kaynak:</strong> GitHub reposunu görüntüle ↗</div>
-      </a>
-
-      <a class="card reveal" data-tags="lsposed" href="https://github.com/KahramanEdit/Arctis-Mobile-EQ" target="_blank" rel="noopener">
-        <div>
-          <div class="card-top">
-            <span class="symbol">🎧</span>
-            <div class="badges">
-              <span class="badge lang">LSPosed</span>
-              <span class="badge">PUBLIC</span>
-            </div>
-          </div>
-          <h3>Arctis-Mobile-EQ</h3>
-          <p class="card-short">An LSPosed module that unlocks custom 10-band Parametric EQ tuning directly within the SteelSeries Arctis Companion mobile app. Bypass restrictive presets to tweak gain, frequency, and Q-factor on the fly—no PC required. Use at your own risk.</p>
-          <div class="card-long">🎮 Arctis Custom EQ Unlock the full 10-band Parametric EQ potential of your SteelSeries Arctis headphones! Because the mobile app shouldn't limit what your hardware can do. While the PC version of SteelSeries GG allows full parametric EQ adjustments, the official mobile app locks users...</div>
-        </div>
-        <div class="card-purpose"><strong>Açık Kaynak:</strong> GitHub reposunu görüntüle ↗</div>
-      </a>
-
-      <a class="card reveal" data-tags="modules" href="https://github.com/KahramanEdit/Magisk-GifBoot" target="_blank" rel="noopener">
-        <div>
-          <div class="card-top">
-            <span class="symbol">🌈</span>
-            <div class="badges">
-              <span class="badge lang">Magisk / KernelSU</span>
-              <span class="badge">PUBLIC</span>
-            </div>
-          </div>
-          <h3>Magisk-GifBoot</h3>
-          <p class="card-short">A Magisk/KernelSU module to convert any GIF or video into a perfectly scaled Android boot animation.</p>
-          <div class="card-long">🎬 GifBoot (Boot Animation Maker) Turn any GIF or Video into a Custom Android Boot Animation. A Magisk/KernelSU module script that converts your favorite GIFs or videos into a perfectly scaled Android bootanimation.zip tailored to your device's exact screen resolution. 📖 The Problem...</div>
-        </div>
-        <div class="card-purpose"><strong>Açık Kaynak:</strong> GitHub reposunu görüntüle ↗</div>
-      </a>
-
-      <a class="card reveal" data-tags="tools" href="https://github.com/KahramanEdit/Zip2Txt" target="_blank" rel="noopener">
-        <div>
-          <div class="card-top">
-            <span class="symbol">📋</span>
-            <div class="badges">
-              <span class="badge lang">Araç</span>
-              <span class="badge">PUBLIC</span>
-            </div>
-          </div>
-          <h3>Zip2Txt</h3>
-          <p class="card-short">An Android utility to extract text files from Magisk modules (ZIPs) and copy them directly to the clipboard for AI analysis.</p>
-          <div class="card-long">Extract, Select, and Copy Magisk Module Scripts Instantly. An Android utility designed for modders and developers. It allows you to extract text-based files (like .sh, .prop, .xml, .json) from any ZIP file (specifically Magisk/KernelSU modules) and copy them directly to your clipboard...</div>
-        </div>
-        <div class="card-purpose"><strong>Açık Kaynak:</strong> GitHub reposunu görüntüle ↗</div>
-      </a>
-
-      <a class="card reveal" data-tags="lsposed" href="https://github.com/KahramanEdit/GameSpace-Auto-Sync" target="_blank" rel="noopener">
-        <div>
-          <div class="card-top">
-            <span class="symbol">🎮</span>
-            <div class="badges">
-              <span class="badge lang">LSPosed</span>
-              <span class="badge">PUBLIC</span>
-            </div>
-          </div>
-          <h3>GameSpace-Auto-Sync</h3>
-          <p class="card-short">An LSPosed module for Nubia/ RedMagic devices to automatically backup, restore, and manage Game Space apps.</p>
-          <div class="card-long">🎮 GameSpace Auto Sync Never lose your Game Space library again. An LSPosed module designed for Nubia / RedMagic devices to automatically backup, restore, and manage your Game Space (cn.nubia.gamelauncher) library. Features • Requirements • Installation • Disclaimer 📖 The Problem If you...</div>
-        </div>
-        <div class="card-purpose"><strong>Açık Kaynak:</strong> GitHub reposunu görüntüle ↗</div>
-      </a>
-
-      <a class="card reveal" data-tags="modules" href="https://github.com/KahramanEdit/NX809J-165Hz-DTBO" target="_blank" rel="noopener">
-        <div>
-          <div class="card-top">
-            <span class="symbol">⚡</span>
-            <div class="badges">
-              <span class="badge lang">DTBO</span>
-              <span class="badge">PUBLIC</span>
-            </div>
-          </div>
-          <h3>NX809J-165Hz-DTBO</h3>
-          <p class="card-short">Custom DTBO Overclock for RedMagic 11 Pro (NX809J) to unlock 165Hz display refresh rate. Based on Snapdragon 8 Elite Gen 5.</p>
-          <div class="card-long">📱 RedMagic 11 Pro (NX809J) – 165Hz Display Overclock (DTBO) This repository provides the modified DTBO (Device Tree Blob Overlay) image to unlock the display refresh rate of the RedMagic 11 Pro (NX809J) from the stock 144Hz to a stable 165Hz. While the Snapdragon 8 Elite and the RM692H5...</div>
-        </div>
-        <div class="card-purpose"><strong>Açık Kaynak:</strong> GitHub reposunu görüntüle ↗</div>
-      </a>
-
-      <a class="card reveal" data-tags="modules" href="https://github.com/KahramanEdit/RedMagic-GameSpace-Key-Redirect" target="_blank" rel="noopener">
-        <div>
-          <div class="card-top">
-            <span class="symbol">🎮</span>
-            <div class="badges">
-              <span class="badge lang">Magisk / KernelSU</span>
-              <span class="badge">PUBLIC</span>
-            </div>
-          </div>
-          <h3>RedMagic-GameSpace-Key-Redirect</h3>
-          <p class="card-short">Remap the RedMagic 11 Pro GameSpace side key to launch any app. KernelSU/Magisk module with a small EN/TR WebUI.</p>
-          <div class="card-long">RedMagic GameSpace Key Redirect Remap the GameSpace side key to launch any app you choose, from a small KernelSU WebUI. A tiny root module for the RedMagic 11 Pro (REDMAGICOS 11, Android 16). No APK, no background service, no daemon: the module only writes the same system...</div>
-        </div>
-        <div class="card-purpose"><strong>Açık Kaynak:</strong> GitHub reposunu görüntüle ↗</div>
-      </a>
-
-      <a class="card reveal" data-tags="lsposed" href="https://github.com/KahramanEdit/GameStretchUnlock" target="_blank" rel="noopener">
-        <div>
-          <div class="card-top">
-            <span class="symbol">🎮</span>
-            <div class="badges">
-              <span class="badge lang">LSPosed</span>
-              <span class="badge">PUBLIC</span>
-            </div>
-          </div>
-          <h3>GameStretchUnlock</h3>
-          <p class="card-short">LSPosed module for RedMagic Free Screen — stretches game content to fullscreen instead of showing letterbox black bars.</p>
-          <div class="card-long">🎮 GameStretchUnlock Stretches game content to fill the entire display instead of showing letterbox black bars when using RedMagic's "Free Screen" feature. 📖 What does it do? RedMagic's Game Space "Free Screen" feature lets you play portrait-only games in landscape using custom aspect...</div>
-        </div>
-        <div class="card-purpose"><strong>Açık Kaynak:</strong> GitHub reposunu görüntüle ↗</div>
-      </a>
-
-      <a class="card reveal" data-tags="modules" href="https://github.com/KahramanEdit/RedMagic-11-Pro-ZRAM-16GB-RamSlider" target="_blank" rel="noopener">
-        <div>
-          <div class="card-top">
-            <span class="symbol">🧠</span>
-            <div class="badges">
-              <span class="badge lang">Magisk / LSPosed</span>
-              <span class="badge">PUBLIC</span>
-            </div>
-          </div>
-          <h3>RedMagic-11-Pro-ZRAM-16GB-RamSlider</h3>
-          <p class="card-short">An open-source Magisk module and LSPosed hook to unlock 16 GB ZRAM (Extended RAM) with writeback and expand the settings slider to 16 steps on RedMagic 11 Pro (Android 16).</p>
-          <div class="card-long">🚀 RedMagic 11 Pro: 16GB ZRAM &amp; RamSlider Mod v1.0 This release provides the necessary components to unlock a true 16 GB ZRAM + 16 GB Writeback configuration on the RedMagic 11 Pro (REDMAGICOS 11, Android 16). 📦 Included Files zram16v1.1.zip (Magisk / KernelSU Module) Overlays vendor fstab...</div>
-        </div>
-        <div class="card-purpose"><strong>Açık Kaynak:</strong> GitHub reposunu görüntüle ↗</div>
-      </a>
-
-      <a class="card reveal" data-tags="modules" href="https://github.com/KahramanEdit/MagicControl" target="_blank" rel="noopener">
-        <div>
-          <div class="card-top">
-            <span class="symbol">🔥</span>
-            <div class="badges">
-              <span class="badge lang">Magisk</span>
-              <span class="badge">PUBLIC</span>
-            </div>
-          </div>
-          <h3>MagicControl</h3>
-          <p class="card-short">Magisk module for charge / vibration / touch / brightness / thermal control</p>
-          <div class="card-long">A Magisk module for advanced device control. Charge separation — stops charging at a threshold, with optional delay Charge boost — removes current restriction when charge separation is off Vibration boost — gain / duration / vmax tuning Touch optimization — global or per-app high report...</div>
-        </div>
-        <div class="card-purpose"><strong>Açık Kaynak:</strong> GitHub reposunu görüntüle ↗</div>
-      </a>
-
-      <a class="card reveal" data-tags="modules" href="https://github.com/KahramanEdit/ForceMax-RedMagic" target="_blank" rel="noopener">
-        <div>
-          <div class="card-top">
-            <span class="symbol">❄️</span>
-            <div class="badges">
-              <span class="badge lang">Magisk / KernelSU</span>
-              <span class="badge">PUBLIC</span>
-            </div>
-          </div>
-          <h3>ForceMax-RedMagic</h3>
-          <p class="card-short">Magisk/KernelSU module for RedMagic 11 Pro: locks fan and liquid cooling pump to max via 500ms watchdog, prevents module conflicts.</p>
-          <div class="card-long">ForceMax - RedMagic Fan &amp; Pump Max Locker A Magisk/KernelSU module for the RedMagic 11 Pro that locks the cooling fan and the liquid cooling pump (AWP1921) to maximum. A 500 ms watchdog prevents conflicts with other fan modules (FanExtreme, etc.). Fan locked to level 5 (23,160 RPM, max)...</div>
-        </div>
-        <div class="card-purpose"><strong>Açık Kaynak:</strong> GitHub reposunu görüntüle ↗</div>
-      </a>
-
-      <a class="card reveal" data-tags="lsposed" href="https://github.com/KahramanEdit/CameraZoomSlowmotionUnlock" target="_blank" rel="noopener">
-        <div>
-          <div class="card-top">
-            <span class="symbol">🎥</span>
-            <div class="badges">
-              <span class="badge lang">LSPosed</span>
-              <span class="badge">PUBLIC</span>
-            </div>
-          </div>
-          <h3>CameraZoomSlowmotionUnlock</h3>
-          <p class="card-short">LSPosed module that unlocks 100x digital zoom in the RedMagic 11 Pro stock Nubia Camera app.</p>
-          <div class="card-long">CameraZoomUnlock Unlock 100x digital zoom and 1920fps super slow-motion in the RedMagic 11 Pro stock camera app An LSPosed module that removes artificial software limits in Nubia's stock camera (com.android.camera): x → 100x digital zoom in the zoom arc slider fps → 1920fps super...</div>
-        </div>
-        <div class="card-purpose"><strong>Açık Kaynak:</strong> GitHub reposunu görüntüle ↗</div>
-      </a>
-
-      <a class="card reveal" data-tags="lsposed" href="https://github.com/KahramanEdit/DiabloSuperUnlock" target="_blank" rel="noopener">
-        <div>
-          <div class="card-top">
-            <span class="symbol">🔥</span>
-            <div class="badges">
-              <span class="badge lang">LSPosed</span>
-              <span class="badge">PUBLIC</span>
-            </div>
-          </div>
-          <h3>DiabloSuperUnlock</h3>
-          <p class="card-short">LSPosed module for RedMagic GameAssist — enables Diablo mode and Superior Pic Quality (Super Resolution) to work simultaneously.</p>
-          <div class="card-long">Diablo Super Unlock An LSPosed module for RedMagic GameAssist that removes the "Please turn off Superior Pic Quality first" restriction. Diablo mode and Superior Pic Quality (Super Resolution) can now be used at the same time. 📦 Included Modules This release contains 3 modules — install...</div>
-        </div>
-        <div class="card-purpose"><strong>Açık Kaynak:</strong> GitHub reposunu görüntüle ↗</div>
-      </a>
-
-      <a class="card reveal" data-tags="tools" href="https://github.com/KahramanEdit/synclite" target="_blank" rel="noopener">
-        <div>
-          <div class="card-top">
-            <span class="symbol">🎵</span>
-            <div class="badges">
-              <span class="badge lang">Kotlin</span>
-              <span class="badge">PUBLIC</span>
-            </div>
-          </div>
-          <h3>synclite</h3>
-          <p class="card-short">SyncLite İki Android cihazda senkron müzik çalar. Aynı ağdaki iki telefon PLAY / PAUSE / STOP / NEXT / PREV / SEEK komutlarını milisaniye hassasiyetle birlikte uygular.</p>
-          <div class="card-long">İki Android cihazda senkron müzik çalar. Aynı ağdaki iki telefon PLAY / PAUSE / STOP / NEXT / PREV / SEEK komutlarını milisaniye hassasiyetle birlikte uygular. 🎵 Hızlı tarama — MediaStore.Audio ile 300+ şarkıyı 8ms'de bulur 🔄 Saat senkronizasyonu — UDP üzerinden NTP-benzeri offset hesabı...</div>
-        </div>
-        <div class="card-purpose"><strong>Açık Kaynak:</strong> GitHub reposunu görüntüle ↗</div>
-      </a>
-
-      <a class="card reveal" data-tags="modules" href="https://github.com/KahramanEdit/redmagic-rgb-cycle" target="_blank" rel="noopener">
-        <div>
-          <div class="card-top">
-            <span class="symbol">🌈</span>
-            <div class="badges">
-              <span class="badge lang">KernelSU</span>
-              <span class="badge">PUBLIC</span>
-            </div>
-          </div>
-          <h3>redmagic-rgb-cycle</h3>
-          <p class="card-short">"KernelSU-based RGB control center for RedMagic 11 Pro. Synchronizes logo, trigger and fan LEDs via AW22XXX LED driver; real-time management with WebUI."</p>
-          <div class="card-long">RedMagic AW22XXX RGB Control Center KernelSU-based RGB control center for RedMagic 11 Pro. Synchronizes logo, trigger and fan LEDs via AW22XXX LED driver; real-time management with WebUI. Why This Module? RedMagic hardware supports RGB effects, but the software is limited. This module...</div>
-        </div>
-        <div class="card-purpose"><strong>Açık Kaynak:</strong> GitHub reposunu görüntüle ↗</div>
-      </a>
-
-      <a class="card reveal" data-tags="modules" href="https://github.com/KahramanEdit/AuracastControl" target="_blank" rel="noopener">
-        <div>
-          <div class="card-top">
-            <span class="symbol">🎧</span>
-            <div class="badges">
-              <span class="badge lang">KernelSU</span>
-              <span class="badge">PUBLIC</span>
-            </div>
-          </div>
-          <h3>AuracastControl</h3>
-          <p class="card-short">KernelSU modülü ile RedMagic 11 Pro'da Auracast (LE Audio Broadcast) yayını kontrol edin. WebUI + komut satırı arayüzü.</p>
-          <div class="card-long">RedMagic 11 Pro için Auracast (LE Audio Broadcast) yayınlarını zahmetsizce yönetin. KernelSU entegrasyonu sayesinde WebUI üzerinden tek dokunuşla yayın başlatın, durdurun ve yapılandırın. Neden AuracastControl? RedMagic OS (Nubia), donanım desteklemesine rağmen Auracast arayüzünü...</div>
-        </div>
-        <div class="card-purpose"><strong>Açık Kaynak:</strong> GitHub reposunu görüntüle ↗</div>
-      </a>
-
-    </div>
-
-    <div class="empty-state" id="empty-state">Aramanla eşleşen repo yok. Farklı bir kelime dene veya <strong>Tümü</strong> filtresine dön.</div>
-  </section>
-
-
-  <section id="private-projects">
-    <div class="eyebrow reveal">02 / Özel Depolar (5 Private Proje)</div>
-    <h2>
-      <span class="type reveal">Özel geliştirme</span><br>
-      <span class="type reveal">ve gizli projeler.</span>
-    </h2>
-    <p class="reveal">Henüz dışarıya açılmamış veya özel kullanıma yönelik geliştirdiğim projeler. Bu depoların bağlantıları gizli tutulur.</p>
-    <div class="grid">
-
-      <article class="card private-card reveal">
-        <div>
-          <div class="card-top">
-            <span class="symbol">🛠️</span>
-            <div class="badges">
-              <span class="badge lang">Termux / LSPosed</span>
-              <span class="badge pink">🔒 PRIVATE</span>
-              <span class="badge new">YENİ</span>
-            </div>
-          </div>
-          <h3>Redmagic-11-Pro-Build-Apk</h3>
-          <p class="card-short">Steps to create an LSPosed module using Termux on my RedMagic 11 Pro phone.</p>
-          <div class="card-long private-long">🛠️ Telefondan, PC olmadan LSPosed modülü derleme rehberi. Termux ARM64 üzerinde aapt2 + d8/r8 + apksigner zinciriyle kaynaktan imzalı APK üretimi; AndroidManifest, xposed_init, scope tanımı ve hata ayıklama adımları. Tüm süreç RedMagic 11 Pro (Android 16) üzerinde test edildi.</div>
-        </div>
-        <div class="card-purpose private-foot"><strong>🔒 Özel Proje:</strong> Kaynak kodu gizlidir, bağlantı paylaşılmaz.</div>
-      </article>
-
-      <article class="card private-card reveal">
-        <div>
-          <div class="card-top">
-            <span class="symbol">🎮</span>
-            <div class="badges">
-              <span class="badge lang">Private</span>
-              <span class="badge pink">🔒 PRIVATE</span>
-            </div>
-          </div>
-          <h3>Clenix-Locker</h3>
-          <p class="card-short">An automated Nonamegame Instalock and Auto-Clicker tool built with C# WinForms. Features a visual agent selector, randomized anti-detection clicks, and smart resolution scaling. Use at your own risk.</p>
-          <div class="card-long private-long">🎮 Clenix Locker An Automated Nonamegame Instalock &amp; Agent Selector Tool Clenix Locker is a lightweight and highly customizable Windows desktop application designed specifically for Nonamegame players. It automates the agent selection (instalock) process and performs precise, randomized...</div>
-        </div>
-        <div class="card-purpose private-foot"><strong>🔒 Özel Proje:</strong> Kaynak kodu gizlidir, bağlantı paylaşılmaz.</div>
-      </article>
-
-      <article class="card private-card reveal">
-        <div>
-          <div class="card-top">
-            <span class="symbol">🔒</span>
-            <div class="badges">
-              <span class="badge lang">Private</span>
-              <span class="badge pink">🔒 PRIVATE</span>
-            </div>
-          </div>
-          <h3>Android-Mod-Template</h3>
-          <p class="card-short">MY Android-Mod-Templates</p>
-          <div class="card-long private-long">Sen uzman bir Android Mod Geliştiricisi ve LSPosed/Magisk modülü yazılımcısısın. Benimle bu kurallar çerçevesinde çalışacaksın. Bundan sonraki tüm isteklerimde bu "Sistem Kuralları"nı (Master Prompt) referans al. Başlık, kısa açıklama, readme , versiyon adı, versiyon açıklaması hepsi için...</div>
-        </div>
-        <div class="card-purpose private-foot"><strong>🔒 Özel Proje:</strong> Kaynak kodu gizlidir, bağlantı paylaşılmaz.</div>
-      </article>
-
-      <article class="card private-card reveal">
-        <div>
-          <div class="card-top">
-            <span class="symbol">🎮</span>
-            <div class="badges">
-              <span class="badge lang">Private</span>
-              <span class="badge pink">🔒 PRIVATE</span>
-            </div>
-          </div>
-          <h3>Unity-AI-Mod-Engine</h3>
-          <p class="card-short">An advanced Magisk/KernelSU module for Unity/IL2CPP games. Features memory dumping, offset generation, Lua script creation, and AI-assisted WebUI integration.</p>
-          <div class="card-long private-long">🧠 Unity AI Mod Engine Next-Generation Memory Dumping &amp; Script Generation for Unity Games An advanced, AI-assisted Magisk/KernelSU module designed to automate the process of memory dumping, offset extraction, and Lua script generation for Unity/IL2CPP games. 📖 The Problem Modding...</div>
-        </div>
-        <div class="card-purpose private-foot"><strong>🔒 Özel Proje:</strong> Kaynak kodu gizlidir, bağlantı paylaşılmaz.</div>
-      </article>
-
-      <article class="card private-card reveal">
-        <div>
-          <div class="card-top">
-            <span class="symbol">🔒</span>
-            <div class="badges">
-              <span class="badge lang">Private</span>
-              <span class="badge pink">🔒 PRIVATE</span>
-            </div>
-          </div>
-          <h3>Tel-Mouse-Recovery</h3>
-          <p class="card-short">Ultimate disaster recovery and setup guide for the NCNN-based HID Aimbot system.</p>
-          <div class="card-long private-long">🖱️ Tel Mouse - Ultimate Disaster Recovery Guide NCNN + HID Aimbot System Setup &amp; Recovery The ultimate end-to-end setup and disaster recovery guide for the Tel Mouse project. If your PC, phone, or entire system gets wiped (format, data loss, factory reset), follow this guide to rebuild...</div>
-        </div>
-        <div class="card-purpose private-foot"><strong>🔒 Özel Proje:</strong> Kaynak kodu gizlidir, bağlantı paylaşılmaz.</div>
-      </article>
-
-      <!-- ══════════════════════════════════════════════════════════════════
-           YENİ ÖZEL REPO ŞABLONU — bu yorumu kaldır, REPO-ADI / AÇIKLAMA /
-           UZUN AÇIKLAMA ve emojiyi doldur. Kaç tane istersen çoğalt.
-           ══════════════════════════════════════════════════════════════════
-      <article class="card private-card reveal">
-        <div>
-          <div class="card-top">
-            <span class="symbol">🔒</span>
-            <div class="badges">
-              <span class="badge lang">Private</span>
-              <span class="badge pink">🔒 PRIVATE</span>
-            </div>
-          </div>
-          <h3>REPO-ADI</h3>
-          <p class="card-short">KISA AÇIKLAMA (1-2 cümle, İngilizce veya Türkçe).</p>
-          <div class="card-long private-long">UZUN AÇIKLAMA — ne işe yarar, nasıl çalışır, hangi teknoloji (2-3 cümle).</div>
-        </div>
-        <div class="card-purpose private-foot"><strong>🔒 Özel Proje:</strong> Kaynak kodu gizlidir, bağlantı paylaşılmaz.</div>
-      </article>
-      ══════════════════════════════════════════════════════════════════ -->
-
-    </div>
-  </section>
-
-  <section id="end">
-    <div class="eyebrow reveal">03 / GitHub Profili</div>
-    <h2><span class="type reveal">Açık kaynak projelerimi GitHub'da incele.</span></h2>
-    <p class="reveal">Yeni sürümler, güncellemeler ve açık kaynak kodlar için GitHub profilimi takip edebilirsin.</p>
-    <div class="hero-actions">
-      <a class="btn reveal" href="https://github.com/KahramanEdit" target="_blank" rel="noopener">github.com/KahramanEdit ↗</a>
-      <a class="btn secondary reveal" href="#top">Başa Dön</a>
-    </div>
-  </section>
-</main>
-
-<footer>
-  KAHRAMANEDIT — <a href="https://github.com/KahramanEdit" target="_blank" rel="noopener">github.com/KahramanEdit</a>
+<footer class="nav-bar">
+  <div class="hint-keys">
+    <kbd>←</kbd><kbd>→</kbd> veya <kbd>Space</kbd> Geç · <kbd>P</kbd> Otomatik · <kbd>G</kbd> Harita · <kbd>F</kbd> Tam Ekran
+  </div>
+  <div class="nav-arrows">
+    <button class="arr-btn" id="prev-btn" aria-label="Önceki">←</button>
+    <button class="arr-btn" id="next-btn" aria-label="Sonraki">→</button>
+  </div>
 </footer>
 
+<div id="grid-modal">
+  <div class="gm-head">
+    <h2>Tüm Slaytlar (30)</h2>
+    <button class="hud-btn" id="gm-close">✕ Kapat (ESC)</button>
+  </div>
+  <div class="gm-list" id="gm-list"></div>
+</div>
+
 <script>
-(() => {
-  const cursorLayer = document.querySelector('#cursor-layer');
-  const progressBar = document.querySelector('#progress');
-  const revealEls = [...document.querySelectorAll('.reveal')];
-  const fxCanvas = document.querySelector('#fx-canvas');
-  const ctx = fxCanvas.getContext('2d');
-  const clamp = (v, min = 0, max = 1) => Math.max(min, Math.min(max, v));
+const PROJECTS = [
+  /* ══════════════ 22 PUBLIC REPO ══════════════ */
+  {
+    name: "RedMagic-Trigger-Unlocker",
+    cat: "LSPosed Modülü", color: "#7c5cff", pub: true, emoji: "🎮",
+    metric: "2× Rapid Fire", sub: "Kanıtlanmış Hook · ~29 KB APK",
+    killer: "PUBG dahil tüm oyun içi TGK omuz tuşu kilitlerini tek anahtarla kaldırır; 2× Rapid Fire, AI Trigger ve ZTE feature flag'leri her uygulamada açar.",
+    short: "RedMagic 11 Pro için her özelliği ayrı ayrı açılıp kapatılabilen omuz tuşu, hassasiyet ve kilit kaldırıcı.",
+    detail: "Rastgele yama yapmaz — her hook decompile edilmiş kaynak kod ve canlı cihaz testiyle doğrulanmıştır. Jiroskop/fare hassasiyet çarpanı ve GameSpace zaman kilidi kaldırma dahil.",
+    tech: ["LSPosed", "Pure Java", "Android 16", "v1.1.0"],
+    url: "https://github.com/KahramanEdit/RedMagic-Trigger-Unlocker"
+  },
+  {
+    name: "Nubia-Stock-Restorer",
+    cat: "Magisk / KernelSU", color: "#48d9d0", pub: true, emoji: "🔄",
+    metric: "5× Paralel", sub: "15 Dk Watchdog Koruması",
+    killer: "Sistem uygulamalarını 5 paralel iş parçacığıyla tek tıkla fabrika sürümüne döndürür ve arka plandaki boot watchdog ile sessiz güncellemeleri kalıcı engeller.",
+    short: "Nubia / RedMagic sistem uygulamaları için tek tıkla sürüm düşürücü ve açılış güncelleme engelleyici.",
+    detail: "AppHub'ın sessizce güncellediği sistem uygulamaları yüzünden LSPosed hook'larının bozulmasını engeller. /data/adb/service.d üzerinden her 15 dakikada bir kontrol eder.",
+    tech: ["Root", "service.d", "5-Thread Pool", "Android 16"],
+    url: "https://github.com/KahramanEdit/Nubia-Stock-Restorer"
+  },
+  {
+    name: "redmagic11-dual-a2dp-port",
+    cat: "Tersine Mühendislik", color: "#38bdf8", pub: true, emoji: "🔊",
+    metric: "Dual-A2DP", sub: "2 Bluetooth Kulaklık Aynı Anda",
+    killer: "Xiaomi Mi17'nin çift Bluetooth ses (multi_a2dp) özelliğini RedMagic 11 Pro'ya taşımak için çıkarılmış framework tersine mühendislik haritası.",
+    short: "Xiaomi Mi17'nin Dual-A2DP özelliğini RedMagic 11 Pro'ya portlama araştırması ve açık topluluk çağrısı.",
+    detail: "Bluetooth ses yığını farklarını, sistem kütüphanelerini ve port sırasında karşılaşılan engelleri şeffaf biçimde belgeler.",
+    tech: ["Bluetooth A2DP", "Reverse Eng.", "RedMagic 11 Pro"],
+    url: "https://github.com/KahramanEdit/redmagic11-dual-a2dp-port"
+  },
+  {
+    name: "NX809J-CPU-Cluster-Lock",
+    cat: "Magisk / KernelSU", color: "#48d9d0", pub: true, emoji: "⚙️",
+    metric: "0 V-Dip", sub: "2 Aşamalı Termal + Frekans Kilidi",
+    killer: "Oyun ortasında ani voltaj düşüşüyle (V-dip) oluşan sert FPS çakılmalarını 2 aşamalı akıllı cluster frekans kilidiyle ortadan kaldırır.",
+    short: "RedMagic 11 Pro (NX809J) için akıllı 2 aşamalı termal ve CPU frekans dengeleme modülü.",
+    detail: "Sıcaklık eşiklerine göre çekirdek kümelerini dinamik olarak dengeler; agresif stok throttling yerine istikrarlı kare hızı sunar.",
+    tech: ["KernelSU", "Magisk", "Snapdragon 8 Elite Gen 5"],
+    url: "https://github.com/KahramanEdit/NX809J-CPU-Cluster-Lock"
+  },
+  {
+    name: "AI-Chat-Summarizer",
+    cat: "Web / Tarayıcı Eklentisi", color: "#ffc454", pub: true, emoji: "🤖",
+    metric: "5 AI Platformu", sub: "Tek Tıkla Handoff Notu",
+    killer: "DeepSeek, Gemini, Claude, Copilot ve ChatGPT sohbetlerini tek tıkla ayıklayıp başka bir yapay zekaya aktarılabilir yapılandırılmış özet notuna çevirir.",
+    short: "Yapay zeka sohbetlerini çıkarıp özetleyen ve kopyalayan Manifest V3 tarayıcı eklentisi.",
+    detail: "Uzun sohbetlerde bağlam kaybolduğunda konuşmayı temiz bir devir (handoff) notuyla yeni oturuma veya farklı bir modele taşımanı sağlar.",
+    tech: ["Manifest V3", "JavaScript", "Chrome Extension"],
+    url: "https://github.com/KahramanEdit/AI-Chat-Summarizer"
+  },
+  {
+    name: "KahramanEdit.github.io",
+    cat: "Web / Portfolyo", color: "#ffc454", pub: true, emoji: "🌐",
+    metric: "0 Bağımlılık", sub: "Tek Dosya · Özel FX Motoru",
+    killer: "Framework veya build aracı olmadan, tek bir HTML dosyasında clip-path reveal, canvas partikül/ribbon, sahte imleç katmanı ve canlı arama sunar.",
+    short: "Tüm public ve private projelerin sergilendiği GitHub Pages portfolyo sitesi.",
+    detail: "Kaydırma hızına duyarlı kenar efektleri, kategori filtreleri ve anlık arama kutusuyla hem masaüstünde hem mobilde akıcı çalışır.",
+    tech: ["HTML5", "Canvas 2D", "Vanilla JS", "GitHub Pages"],
+    url: "https://github.com/KahramanEdit/KahramanEdit.github.io"
+  },
+  {
+    name: "Panoramic-Wide",
+    cat: "Web / Tarayıcı Eklentisi", color: "#ffc454", pub: true, emoji: "🖥️",
+    metric: "32:9 UltraWide", sub: "Merkezi Bozmadan Esnetme",
+    killer: "Herhangi bir web videosunu merkezdeki %20–%90 güvenli alanı hiç bozmadan, sadece kenarlardan bükerek 32:9 ultra-geniş ekrana doldurur.",
+    short: "Merkezi koruyarak web videolarını 32:9 ultra-geniş formata genişleten Manifest V3 Chrome eklentisi.",
+    detail: "Alt + S kısayoluyla anında açılıp kapanır; ultra-geniş monitörlerde siyah yan şeritleri görüntü oranını çirkinleştirmeden yok eder.",
+    tech: ["Manifest V3", "WebGL / CSS", "Alt+S Kısayol"],
+    url: "https://github.com/KahramanEdit/Panoramic-Wide"
+  },
+  {
+    name: "Arctis-Mobile-EQ",
+    cat: "LSPosed Modülü", color: "#7c5cff", pub: true, emoji: "🎧",
+    metric: "10-Band EQ", sub: "PC Olmadan Parametrik Ayar",
+    killer: "SteelSeries Arctis mobil uygulamasındaki kısıtlı ön ayar kilidini kırarak telefonda doğrudan 10-bant Parametrik EQ (Gain, Frekans, Q) açar.",
+    short: "SteelSeries Arctis Companion mobil uygulamasında tam parametrik ekolayzer kilidini açan LSPosed modülü.",
+    detail: "PC'deki SteelSeries GG yazılımında açık olup mobilde gizlenen donanım potansiyelini anlık olarak kulaklığına geri verir.",
+    tech: ["LSPosed", "SteelSeries Arctis", "Parametric EQ"],
+    url: "https://github.com/KahramanEdit/Arctis-Mobile-EQ"
+  },
+  {
+    name: "Magisk-GifBoot",
+    cat: "Magisk / KernelSU", color: "#48d9d0", pub: true, emoji: "🎬",
+    metric: "GIF → Boot", sub: "Ekran Çözünürlüğüne Tam Ölçek",
+    killer: "Herhangi bir GIF veya videoyu cihazının tam ekran çözünürlüğüne göre otomatik ölçekleyip kullanıma hazır Android bootanimation.zip üretir.",
+    short: "GIF ve videoları özel Android açılış animasyonuna dönüştüren Magisk/KernelSU modülü.",
+    detail: "ffmpeg ile kareleri ayıklar, oranları bozmadan ölçekler ve sıkıştırmasız ZIP olarak doğrudan sisteme uygulanabilir hale getirir.",
+    tech: ["Magisk", "KernelSU", "FFmpeg", "Shell"],
+    url: "https://github.com/KahramanEdit/Magisk-GifBoot"
+  },
+  {
+    name: "Zip2Txt",
+    cat: "Geliştirici Aracı", color: "#38bdf8", pub: true, emoji: "📋",
+    metric: "Tek Tık Pano", sub: "AI Analizi İçin ZIP → Metin",
+    killer: "Magisk/KernelSU modül ZIP'lerindeki tüm .sh, .prop, .xml ve .json dosyalarını seçip tek tıkla yapay zeka analizine hazır biçimde panoya kopyalar.",
+    short: "Modül ZIP dosyalarından metin tabanlı kodları çıkaran Android geliştirici yardımcısı.",
+    detail: "Dosyaları tek tek açıp kopyalama derdini bitirir; mod geliştiricilerinin kod inceleme ve hata ayıklama hızını katlar.",
+    tech: ["Android App", "ZIP Parser", "AI Workflow"],
+    url: "https://github.com/KahramanEdit/Zip2Txt"
+  },
+  {
+    name: "GameSpace-Auto-Sync",
+    cat: "LSPosed Modülü", color: "#7c5cff", pub: true, emoji: "💾",
+    metric: "Oto Yedekleme", sub: "Game Space Kütüphanesi Güvende",
+    killer: "Nubia/RedMagic Game Space oyun listeni otomatik yedekler ve geri yükler — güncelleme veya sıfırlama sonrası ayarların asla kaybolmaz.",
+    short: "Game Space (cn.nubia.gamelauncher) uygulamalarını otomatik yöneten LSPosed modülü.",
+    detail: "Sürekli yeni oyun ekleyip düzenleyen kullanıcılar için tek sefer kurulan, arka planda sessizce çalışan koruma katmanı.",
+    tech: ["LSPosed", "GameSpace", "Auto Backup"],
+    url: "https://github.com/KahramanEdit/GameSpace-Auto-Sync"
+  },
+  {
+    name: "NX809J-165Hz-DTBO",
+    cat: "Kernel / DTBO", color: "#48d9d0", pub: true, emoji: "⚡",
+    metric: "144 → 165 Hz", sub: "Donanım Düzeyi Ekran Overclock",
+    killer: "Device Tree (DTBO) zamanlama düğümünü düzenleyerek RedMagic 11 Pro ekranını stok 144 Hz sınırından kararlı 165 Hz yenileme hızına çıkarır.",
+    short: "RedMagic 11 Pro (NX809J / RM692H5 panel) için özel 165 Hz DTBO ekran hız aşırtma imajı.",
+    detail: "MDP transfer süresini 6235 µs'den 5454 µs'ye çekerek Qualcomm sürücüsünün DSI saatini ~150 MHz'e otomatik yükseltmesini sağlar.",
+    tech: ["DTBO", "Snapdragon 8 Elite", "Fastboot / TWRP"],
+    url: "https://github.com/KahramanEdit/NX809J-165Hz-DTBO"
+  },
+  {
+    name: "RedMagic-GameSpace-Key-Redirect",
+    cat: "Magisk / KernelSU", color: "#48d9d0", pub: true, emoji: "🔘",
+    metric: "0 Servis / 0 APK", sub: "Yan Tuşu İstediğin Uygulamaya Ata",
+    killer: "Hiçbir arka plan servisi veya APK çalıştırmadan, sadece sistem ayarını yazarak GameSpace yan donanım tuşuna istediğin uygulamayı atar.",
+    short: "RedMagic 11 Pro yan tuşunu EN/TR WebUI üzerinden herhangi bir uygulamaya yönlendiren root modülü.",
+    detail: "Sıfır pil tüketimi, sıfır RAM yükü. KernelSU WebUI üzerinden Türkçe veya İngilizce arayüzle saniyeler içinde değişir.",
+    tech: ["KernelSU WebUI", "Magisk", "Zero Daemon"],
+    url: "https://github.com/KahramanEdit/RedMagic-GameSpace-Key-Redirect"
+  },
+  {
+    name: "GameStretchUnlock",
+    cat: "LSPosed Modülü", color: "#7c5cff", pub: true, emoji: "📐",
+    metric: "Siyah Şeritsiz", sub: "Free Screen Tam Ekran Yayma",
+    killer: "RedMagic'in Free Screen özelliğinde dikey oyunların iki yanında çıkan siyah letterbox şeritlerini kaldırıp görüntüyü tüm ekrana yayar.",
+    short: "RedMagic Free Screen için tam ekran görüntü esnetme LSPosed modülü.",
+    detail: "Yatay modda özel en-boy oranıyla oynanan oyunlarda ekranın tamamını aktif oyun alanına dönüştürür.",
+    tech: ["LSPosed", "RedMagic Free Screen", "Fullscreen"],
+    url: "https://github.com/KahramanEdit/GameStretchUnlock"
+  },
+  {
+    name: "RedMagic-11-Pro-ZRAM-16GB-RamSlider",
+    cat: "Magisk + LSPosed", color: "#48d9d0", pub: true, emoji: "🧠",
+    metric: "16 GB ZRAM", sub: "+ 16 GB Writeback · 16 Adım Slider",
+    killer: "Gerçek 16 GB ZRAM + 16 GB Writeback yapılandırmasının kilidini açar ve Ayarlar uygulamasındaki Genişletilmiş RAM kaydırıcısını 16 adıma çıkarır.",
+    short: "RedMagic 11 Pro (Android 16) için 16 GB ZRAM ve genişletilmiş ayar kaydırıcısı paketi.",
+    detail: "Vendor fstab katmanını Magisk/KernelSU ile düzenlerken, arayüz sınırını LSPosed hook'u ile eşzamanlı genişletir.",
+    tech: ["Magisk", "LSPosed", "ZRAM Writeback", "Android 16"],
+    url: "https://github.com/KahramanEdit/RedMagic-11-Pro-ZRAM-16GB-RamSlider"
+  },
+  {
+    name: "MagicControl",
+    cat: "Magisk Modülü", color: "#48d9d0", pub: true, emoji: "🔥",
+    metric: "5'i 1 Arada", sub: "Şarj · Titreşim · Dokunmatik · Termal",
+    killer: "Şarj ayırma/hızlandırma, titreşim motoru (gain/vmax), dokunmatik tarama, parlaklık ve termal ayarları tek bir Magisk modülünde toplar.",
+    short: "Gelişmiş donanım ve sistem kontrolü sunan hepsi-bir-arada Magisk modülü.",
+    detail: "Belirli yüzdeye gelince şarjı kesme, uygulama bazlı yüksek dokunmatik örnekleme ve ince titreşim kalibrasyonu sağlar.",
+    tech: ["Magisk", "Charge Separation", "Touch / Haptics"],
+    url: "https://github.com/KahramanEdit/MagicControl"
+  },
+  {
+    name: "ForceMax-RedMagic",
+    cat: "Magisk / KernelSU", color: "#48d9d0", pub: true, emoji: "❄️",
+    metric: "23.160 RPM", sub: "Fan + Sıvı Pompa · 500ms Watchdog",
+    killer: "Soğutma fanını Seviye 5'e (23.160 RPM) ve AWP1921 sıvı soğutma pompasını maksimuma kilitler; 500 ms watchdog ile diğer modüllerle çakışmayı önler.",
+    short: "RedMagic 11 Pro için maksimum fan ve sıvı soğutma pompası kilitleyici modül.",
+    detail: "Ağır oyun ve benchmark yüklerinde sistemin fanı kısmasına izin vermez; sürekli tepe soğutma performansı sunar.",
+    tech: ["Magisk", "KernelSU", "AWP1921 Pump", "500ms Watchdog"],
+    url: "https://github.com/KahramanEdit/ForceMax-RedMagic"
+  },
+  {
+    name: "CameraZoomSlowmotionUnlock",
+    cat: "LSPosed Modülü", color: "#7c5cff", pub: true, emoji: "🎥",
+    metric: "100× / 1920 FPS", sub: "Stok Kamera Yapay Sınır Kaldırıcı",
+    killer: "Stok Nubia Kamera uygulamasında yazılımla gizlenen 100× dijital zoom yayını ve 1920 FPS süper ağır çekim modunu açar.",
+    short: "RedMagic 11 Pro stok kamera (com.android.camera) kilit açıcı LSPosed modülü.",
+    detail: "Üçüncü parti kamera uygulamasına gerek kalmadan doğrudan orijinal kamera arayüzünde tam zoom ve yüksek kare hızı sunar.",
+    tech: ["LSPosed", "Nubia Camera", "100x Zoom", "1920fps"],
+    url: "https://github.com/KahramanEdit/CameraZoomSlowmotionUnlock"
+  },
+  {
+    name: "DiabloSuperUnlock",
+    cat: "LSPosed Modülü", color: "#7c5cff", pub: true, emoji: "😈",
+    metric: "Diablo + SuperRes", sub: "İki Tepe Mod Aynı Anda Aktif",
+    killer: "\"Önce Superior Pic Quality kapatın\" engelini kaldırarak Diablo Modu ile Süper Çözünürlük özelliğinin aynı anda çalışmasını sağlar.",
+    short: "RedMagic GameAssist için çakışma kısıtlamasını kaldıran 3'lü LSPosed modül paketi.",
+    detail: "Hem maksimum işlemci/GPU performansını hem de keskinleştirilmiş üst düzey görüntü kalitesini tek seferde kullanmana olanak tanır.",
+    tech: ["LSPosed", "GameAssist", "Diablo Mode"],
+    url: "https://github.com/KahramanEdit/DiabloSuperUnlock"
+  },
+  {
+    name: "synclite",
+    cat: "Android Uygulaması", color: "#38bdf8", pub: true, emoji: "🎵",
+    metric: "8 ms Tarama", sub: "Milisaniye Hassasiyetli Çift Telefon Müzik",
+    killer: "Aynı Wi-Fi ağındaki iki Android telefonda UDP/NTP saat senkronizasyonuyla PLAY/PAUSE/SEEK komutlarını milisaniye hassasiyetinde eşzamanlı yürütür.",
+    short: "Root gerektirmeyen, iki Android cihazı senkronize eden Kotlin tabanlı müzik çalar.",
+    detail: "MediaStore.Audio ile 300+ şarkıyı 8 ms içinde tarar; iki telefonu tek bir stereo/çoklu hoparlör düzenine çevirir.",
+    tech: ["Kotlin", "UDP / NTP Sync", "MediaStore", "No-Root"],
+    url: "https://github.com/KahramanEdit/synclite"
+  },
+  {
+    name: "redmagic-rgb-cycle",
+    cat: "KernelSU Modülü", color: "#48d9d0", pub: true, emoji: "🌈",
+    metric: "AW22XXX RGB", sub: "Logo + Tetik + Fan Senkron WebUI",
+    killer: "AW22XXX LED sürücüsü üzerinden logo, omuz tetiği ve fan LED'lerini bölge bazlı bağımsız veya senkronize yöneten gerçek zamanlı WebUI RGB merkezi.",
+    short: "RedMagic 11 Pro için gerçek zamanlı RGB aydınlatma kontrol merkezi (KernelSU).",
+    detail: "Stok yazılımın sınırlı efektlerinin ötesine geçer; 16 renk paleti ve akıcı döngü efektlerini anlık uygular.",
+    tech: ["KernelSU", "WebUI", "AW22XXX Driver", "RGB"],
+    url: "https://github.com/KahramanEdit/redmagic-rgb-cycle"
+  },
+  {
+    name: "AuracastControl",
+    cat: "KernelSU Modülü", color: "#48d9d0", pub: true, emoji: "📡",
+    metric: "LE Audio Broadcast", sub: "Gizli Auracast Arayüzünü Geri Getirir",
+    killer: "Donanım desteklediği halde RedMagic OS'ta gizlenen Auracast (LE Audio Broadcast) yayınını WebUI + CLI üzerinden tek dokunuşla başlatır ve yönetir.",
+    short: "RedMagic 11 Pro için Auracast ses yayını kontrol modülü (WebUI + komut satırı).",
+    detail: "Birden fazla uyumlu kulaklığa aynı anda düşük gecikmeli Bluetooth LE Audio yayını yapmayı zahmetsiz hale getirir.",
+    tech: ["KernelSU", "WebUI + CLI", "Bluetooth LE Audio"],
+    url: "https://github.com/KahramanEdit/AuracastControl"
+  },
 
-  let rafId = null;
-  let lastFrameTime = performance.now();
-  let dpr = 1;
-
-  let lastScrollY = window.scrollY;
-  let lastScrollTime = 0;
-  let scrollDir = 1;
-  let scrollVel = 0;
-  let fxEnergy = 0;
-  let travelAccum = 0;
-
-  function resizeCanvas() {
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
-    fxCanvas.width = window.innerWidth * dpr;
-    fxCanvas.height = window.innerHeight * dpr;
-    fxCanvas.style.width = window.innerWidth + 'px';
-    fxCanvas.style.height = window.innerHeight + 'px';
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  /* ══════════════ 5 PRIVATE REPO ══════════════ */
+  {
+    name: "Redmagic-11-Pro-Build-Apk",
+    cat: "Özel Rehber / Toolchain", color: "#ff5ca8", pub: false, emoji: "🛠️",
+    metric: "PC'siz Derleme", sub: "Termux ARM64 → İmzalı LSPosed APK",
+    killer: "Bilgisayar olmadan, doğrudan RedMagic 11 Pro üzerindeki Termux ARM64 ortamında aapt2 + d8/r8 + apksigner ile sıfırdan imzalı LSPosed APK derler.",
+    short: "Telefon üzerinden LSPosed modülü derleme ve imzalama uçtan uca geliştirme rehberi.",
+    detail: "AndroidManifest, xposed_init, scope tanımı ve hata ayıklama adımlarını Android 16 üzerinde doğrulanmış komutlarla toplar.",
+    tech: ["Termux ARM64", "OpenJDK 21", "aapt2 / d8", "Private"],
+    url: null
+  },
+  {
+    name: "Clenix-Locker",
+    cat: "Özel Masaüstü Aracı", color: "#ff5ca8", pub: false, emoji: "🎯",
+    metric: "Anti-Detection", sub: "Akıllı Ölçekleme · Görsel Seçici",
+    killer: "Görsel ajan seçici, insan davranışına yakın rastgele tıklama gecikmeleri ve farklı ekran çözünürlüklerine otomatik uyum sağlayan hafif Windows aracı.",
+    short: "C# WinForms ile geliştirilmiş otomatik ajan seçici ve tıklama otomasyon uygulaması.",
+    detail: "Yüksek özelleştirilebilirlik ve düşük sistem kaynağı tüketimiyle masaüstünde anlık çalışır.",
+    tech: ["C# WinForms", "Windows", "Resolution Scaling", "Private"],
+    url: null
+  },
+  {
+    name: "Android-Mod-Template",
+    cat: "Özel AI Şablonu", color: "#ff5ca8", pub: false, emoji: "📜",
+    metric: "Master Prompt", sub: "Standart Modül & README Üretimi",
+    killer: "LSPosed ve Magisk modülü geliştirme, başlık, kısa açıklama, README ve sürüm notu üretimini tek standartta toplayan kişisel sistem kuralları kütüphanesi.",
+    short: "Android mod geliştirme sürecini hızlandıran özel Master Prompt ve şablon deposu.",
+    detail: "Yeni bir projeye başlarken mimariyi, dokümantasyon dilini ve yayın kalitesini saniyeler içinde standartlaştırır.",
+    tech: ["Prompt Engineering", "Templates", "Workflow", "Private"],
+    url: null
+  },
+  {
+    name: "Unity-AI-Mod-Engine",
+    cat: "Özel Root Motoru", color: "#ff5ca8", pub: false, emoji: "🧬",
+    metric: "AI + IL2CPP", sub: "Otomatik Dump · Offset · Lua Script",
+    killer: "Unity/IL2CPP oyunlarında bellek dökümü (dump), offset çıkarma ve yapay zeka destekli Lua script üretimini WebUI üzerinden otomatize eder.",
+    short: "Unity/IL2CPP oyunları için yapay zeka destekli gelişmiş Magisk/KernelSU modülü.",
+    detail: "Manuel tersine mühendislik adımlarını tek bir entegre web arayüzünde birleştirerek geliştirme süresini kısaltır.",
+    tech: ["Magisk / KernelSU", "IL2CPP", "Lua + AI WebUI", "Private"],
+    url: null
+  },
+  {
+    name: "Tel-Mouse-Recovery",
+    cat: "Özel Kurtarma Rehberi", color: "#ff5ca8", pub: false, emoji: "🖱️",
+    metric: "0'dan Kurtarma", sub: "NCNN + HID Uçtan Uca Kurulum",
+    killer: "PC veya telefon tamamen sıfırlansa bile NCNN + HID tabanlı sistemi adım adım ve eksiksiz biçimde yeniden ayağa kaldıran felaket kurtarma rehberi.",
+    short: "NCNN tabanlı HID sistemi için kapsamlı kurulum ve felaket kurtarma dokümantasyonu.",
+    detail: "Format, veri kaybı veya fabrika ayarlarına dönüş sonrası tüm bağımlılıkları ve kalibrasyonu hatasız yeniden kurmayı sağlar.",
+    tech: ["NCNN", "HID", "Disaster Recovery", "Private"],
+    url: null
   }
-  resizeCanvas();
+];
 
-  const cursorSvg = `
-    <svg viewBox="0 0 28 28">
-      <path class="arrow-body" d="M2 2 L2 21 L7.2 16.2 L11.2 24.5 L14.5 22.9 L10.5 14.6 L18 14.6 Z"/>
-      <circle class="arrow-badge" cx="19" cy="19" r="3"/>
-    </svg>
-  `;
+const deck = document.getElementById("deck");
+const slides = [];
 
-  function computeScrollProgress(el, rowColIndex, vh, bottomBoost) {
-    const r = el.getBoundingClientRect();
-    const colShift = rowColIndex * (vh * 0.06);
-    const start = vh * 0.95 - colShift;
-    const end = vh * 0.68 - colShift;
+function makeSlide(html, color, metaTitle, metaSub, isPriv = false) {
+  const sec = document.createElement("section");
+  sec.className = "slide";
+  sec.dataset.color = color;
+  sec.dataset.title = metaTitle;
+  sec.dataset.sub = metaSub;
+  sec.dataset.priv = isPriv ? "1" : "0";
+  sec.innerHTML = html;
+  deck.appendChild(sec);
+  slides.push(sec);
+}
 
-    let p = clamp((start - r.top) / (start - end));
-    if (bottomBoost > 0 && r.top < vh) {
-      p = Math.max(p, bottomBoost);
-    }
-    return p;
-  }
+/* SLAYT 1: KAPAK */
+makeSlide(`
+  <div class="hero-wrap">
+    <div class="eyebrow stagger s1">KAHRAMANEDIT · PORTFOLYO SUNUMU · 2026</div>
+    <h1 class="hero-title stagger s2">
+      27 PROJE.<br><span class="grad">TEK SUNUM.</span>
+    </h1>
+    <p class="hero-sub stagger s3">
+      RedMagic 11 Pro (Android 16) kernel, DTBO, Magisk, KernelSU ve LSPosed modüllerinden tarayıcı eklentilerine ve özel araçlara kadar — her projenin <strong>en çarpıcı özelliği</strong>.
+    </p>
+    <div class="stats-strip stagger s4">
+      <div class="stat-box"><b>27</b><small>Toplam Proje</small></div>
+      <div class="stat-box"><b>22</b><small>Açık Kaynak</small></div>
+      <div class="stat-box priv"><b>5</b><small>Özel / Private</small></div>
+      <div class="stat-box acc"><b>100%</b><small>Gerçek Cihaz Testli</small></div>
+    </div>
+    <div class="cta-row stagger s5">
+      <button class="btn" onclick="goTo(1)">Sunuma Başla →</button>
+      <button class="btn sec" onclick="toggleAuto(true)">▶ Video Gibi Oynat</button>
+      <a class="btn sec" href="https://kahramanedit.github.io/" target="_blank" rel="noopener">Portfolyo Sitesi ↗</a>
+    </div>
+  </div>
+`, "#48d9d0", "Kapak · 27 Proje", "Başlangıç");
 
-  const items = revealEls.map((el) => {
-    const box = document.createElement('div');
-    box.className = 'drag-box';
+/* SLAYT 2: KATEGORİ HARİTASI */
+makeSlide(`
+  <div class="overview-wrap">
+    <div class="eyebrow stagger s1">00 / GENEL BAKIŞ</div>
+    <h2 class="proj-title stagger s2">Ekosistem 5 Ana Alana Yayılıyor.</h2>
+    <p class="hero-sub stagger s3" style="margin-bottom:10px">İstediğin kategoriye tıklayarak doğrudan o bölümün ilk projesine atlayabilirsin.</p>
+    <div class="overview-grid stagger s4">
+      <div class="cat-card" onclick="goTo(2)">
+        <span class="ic">🧩</span><h3>LSPosed</h3><div class="cnt">6</div>
+        <p>Trigger, 100× Kamera, 10-Band EQ, Diablo + SuperRes, Free Screen</p>
+      </div>
+      <div class="cat-card" onclick="goTo(3)">
+        <span class="ic">⚙️</span><h3>Magisk / KernelSU</h3><div class="cnt">10</div>
+        <p>165 Hz DTBO, 16 GB ZRAM, 23K RPM Fan, RGB, Auracast, Restorer</p>
+      </div>
+      <div class="cat-card" onclick="goTo(4)">
+        <span class="ic">🛠️</span><h3>Araç &amp; Araştırma</h3><div class="cnt">3</div>
+        <p>SyncLite (8 ms), Zip2Txt, Dual-A2DP Tersine Mühendislik</p>
+      </div>
+      <div class="cat-card" onclick="goTo(6)">
+        <span class="ic">🌐</span><h3>Web &amp; Eklenti</h3><div class="cnt">3</div>
+        <p>AI Chat Summarizer, 32:9 Panoramic-Wide, Portfolyo FX</p>
+      </div>
+      <div class="cat-card priv" onclick="goTo(24)">
+        <span class="ic">🔒</span><h3>Özel / Private</h3><div class="cnt">5</div>
+        <p>Termux APK Build, Unity AI Mod Engine, Clenix-Locker ve dahası</p>
+      </div>
+    </div>
+  </div>
+`, "#7c5cff", "Genel Bakış", "5 Kategori");
 
-    const cursor = document.createElement('div');
-    cursor.className = 'cursor-item';
-    cursor.innerHTML = cursorSvg;
+/* SLAYT 3–29: 27 PROJE */
+PROJECTS.forEach((p, idx) => {
+  const num = String(idx + 1).padStart(2, "0");
+  const techHtml = p.tech.map(t => `<span class="tech-pill">${t}</span>`).join("");
+  const actionHtml = p.pub
+    ? `<a class="gh-link" href="${p.url}" target="_blank" rel="noopener">GitHub Deposunu Aç ↗</a>`
+    : `<span class="priv-note">🔒 Özel Depo · Kaynak kodu gizli tutulur</span>`;
 
-    cursorLayer.appendChild(box);
-    cursorLayer.appendChild(cursor);
+  makeSlide(`
+    <div class="proj-layout">
+      <div>
+        <div class="badges stagger s1">
+          <span class="badge num">PROJE ${num} / 27</span>
+          <span class="badge">${p.cat}</span>
+          <span class="badge ${p.pub ? "pub" : "priv"}">${p.pub ? "PUBLIC" : "🔒 PRIVATE"}</span>
+        </div>
+        <h2 class="proj-title stagger s2"><span class="em">${p.emoji}</span>${p.name}</h2>
+        <p class="proj-short stagger s3">${p.short}</p>
+        <div class="proj-detail stagger s4">${p.detail}</div>
+        <div class="tech-row stagger s4">${techHtml}</div>
+        <div class="link-row stagger s5">${actionHtml}</div>
+      </div>
 
-    return {
-      el,
-      box,
-      cursor,
-      currentP: null,
-      prevScrollP: null
-    };
+      <aside class="killer-card stagger s3">
+        <div class="killer-tag">⚡ EN ÇARPICI ÖZELLİK</div>
+        <div class="killer-metric">${p.metric}</div>
+        <div class="killer-sublabel">${p.sub}</div>
+        <p class="killer-text">${p.killer}</p>
+      </aside>
+    </div>
+  `, p.color, `${num}. ${p.name}`, p.metric, !p.pub);
+});
+
+/* SLAYT 30: KAPANIŞ */
+makeSlide(`
+  <div class="hero-wrap">
+    <div class="eyebrow stagger s1">SUNUM SONU · TEŞEKKÜRLER</div>
+    <h1 class="hero-title stagger s2">
+      DAHA FAZLASI<br><span class="grad">GITHUB'DA.</span>
+    </h1>
+    <p class="hero-sub stagger s3">
+      22 açık kaynak depoyu inceleyebilir, yıldız verebilir veya yeni sürümleri doğrudan profilimden takip edebilirsin.
+    </p>
+    <div class="cta-row stagger s4">
+      <a class="btn" href="https://github.com/KahramanEdit" target="_blank" rel="noopener">github.com/KahramanEdit ↗</a>
+      <a class="btn sec" href="https://kahramanedit.github.io/" target="_blank" rel="noopener">Portfolyo Sitesi ↗</a>
+      <button class="btn sec" onclick="goTo(0)">↺ Başa Dön</button>
+    </div>
+  </div>
+`, "#48d9d0", "Kapanış · GitHub", "Teşekkürler");
+
+/* ══════════════ NAVİGASYON & ANİMASYON KONTROLÜ ══════════════ */
+let cur = 0;
+let autoTimer = null;
+const topFill = document.getElementById("top-fill");
+const counter = document.getElementById("counter");
+const autoBar = document.getElementById("auto-bar");
+const btnAuto = document.getElementById("btn-auto");
+const gridModal = document.getElementById("grid-modal");
+const gmList = document.getElementById("gm-list");
+
+function renderGrid() {
+  gmList.innerHTML = slides.map((s, i) => `
+    <div class="gm-item ${i === cur ? "cur" : ""} ${s.dataset.priv === "1" ? "priv" : ""}" onclick="goTo(${i});closeGrid()">
+      <small>SLAYT ${String(i + 1).padStart(2, "0")}</small>
+      <b>${s.dataset.title}</b>
+      <span>${s.dataset.sub}</span>
+    </div>
+  `).join("");
+}
+
+function goTo(idx) {
+  const next = (idx + slides.length) % slides.length;
+  slides.forEach((s, i) => {
+    s.classList.remove("active", "prev");
+    if (i === next) s.classList.add("active");
+    else if (i < next) s.classList.add("prev");
   });
+  cur = next;
+  const color = slides[cur].dataset.color || "#48d9d0";
+  document.documentElement.style.setProperty("--slide-color", color);
+  topFill.style.width = ((cur / (slides.length - 1)) * 100).toFixed(1) + "%";
+  counter.textContent = `${String(cur + 1).padStart(2, "0")} / ${slides.length}`;
 
-  const fxConfigs = [
-    { label: 'GLOW',  color: '#48d9d0', side: 'right', edgeOffset: 0.045, yBase: 0.24, yAmp: 0.14, freq: 0.0035, phase: 0.3,  shape: 'spark', mobileShow: true  },
-    { label: 'PULSE', color: '#7c5cff', side: 'left',  edgeOffset: 0.025, yBase: 0.58, yAmp: 0.15, freq: 0.0031, phase: 2.2,  shape: 'ring',  mobileShow: true  },
-    { label: 'TRACE', color: '#ff5ca8', side: 'right', edgeOffset: 0.065, yBase: 0.72, yAmp: 0.12, freq: 0.0041, phase: 4.1,  shape: 'cross', mobileShow: false },
-    { label: 'SPARK', color: '#38bdf8', side: 'left',  edgeOffset: 0.045, yBase: 0.30, yAmp: 0.13, freq: 0.0038, phase: 5.5,  shape: 'spark', mobileShow: false }
-  ];
-
-  const fxCursors = fxConfigs.map((cfg) => {
-    const el = document.createElement('div');
-    el.className = 'fx-cursor';
-    el.innerHTML = `
-      <svg viewBox="0 0 28 28">
-        <path d="M2 2 L2 21 L7.2 16.2 L11.2 24.5 L14.5 22.9 L10.5 14.6 L18 14.6 Z"
-              fill="${cfg.color}cc" stroke="#090b12" stroke-width="1.6" stroke-linejoin="round"/>
-      </svg>
-      <span class="fx-tag" style="color:${cfg.color};border:1px solid ${cfg.color}44">${cfg.label}</span>
-    `;
-    cursorLayer.appendChild(el);
-    return { ...cfg, el, x: 0, y: 0, prevX: null, prevY: null, clickTimer: 0 };
-  });
-
-  const particles = [];
-  const ripples = [];
-  const ribbons = [];
-
-  function spawnParticle(x, y, color, shape, velY) {
-    if (particles.length > 75) particles.shift();
-    const angle = Math.random() * Math.PI * 2;
-    const speed = 0.35 + Math.random() * 1.1;
-    particles.push({
-      x,
-      y,
-      vx: Math.cos(angle) * speed,
-      vy: Math.sin(angle) * speed - Math.sign(velY || 1) * (0.4 + Math.random() * 0.9),
-      size: 1.2 + Math.random() * 1.6,
-      alpha: 0.55,
-      decay: 0.025 + Math.random() * 0.02,
-      color,
-      shape,
-      rot: Math.random() * Math.PI
-    });
+  if (autoTimer) {
+    autoBar.classList.remove("running");
+    void autoBar.offsetWidth;
+    autoBar.classList.add("running");
   }
+}
 
-  function spawnRipple(x, y, color) {
-    if (ripples.length > 8) ripples.shift();
-    ripples.push({
-      x,
-      y,
-      r: 2,
-      maxR: 26 + Math.random() * 14,
-      alpha: 0.45,
-      color
-    });
+function nextSlide() { goTo(cur + 1); }
+function prevSlide() { goTo(cur - 1); }
+
+function toggleAuto(forceStart) {
+  const start = forceStart === true ? true : !autoTimer;
+  clearInterval(autoTimer);
+  autoTimer = null;
+  autoBar.classList.remove("running");
+  btnAuto.classList.remove("active");
+  btnAuto.innerHTML = '▶ <span class="lbl">Otomatik</span>';
+
+  if (start) {
+    btnAuto.classList.add("active");
+    btnAuto.innerHTML = '⏸ <span class="lbl">Durdur</span>';
+    autoBar.classList.add("running");
+    autoTimer = setInterval(nextSlide, 6000);
   }
+}
 
-  function updateRevealElements(dt, isIdle) {
-    const vh = document.documentElement.clientHeight || window.innerHeight;
-    const maxScroll = Math.max(0, document.documentElement.scrollHeight - vh);
-    const scrollRatio = maxScroll > 0 ? clamp(scrollY / maxScroll) : 0;
-    progressBar.style.transform = `scaleX(${scrollRatio})`;
+function openGrid() { renderGrid(); gridModal.classList.add("open"); }
+function closeGrid() { gridModal.classList.remove("open"); }
 
-    const distFromBottom = Math.max(0, maxScroll - scrollY);
-    const bottomBoost = maxScroll > 0 ? clamp(1 - distFromBottom / (vh * 0.34)) : 1;
+document.getElementById("next-btn").onclick = nextSlide;
+document.getElementById("prev-btn").onclick = prevSlide;
+document.getElementById("btn-auto").onclick = () => toggleAuto();
+document.getElementById("btn-grid").onclick = openGrid;
+document.getElementById("gm-close").onclick = closeGrid;
+document.getElementById("btn-fs").onclick = () => {
+  if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+  else document.exitFullscreen?.();
+};
 
-    let prevTop = null;
-    let rowColIndex = 0;
-    let hasActiveItem = false;
+/* Klavye kısayolları */
+window.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") return closeGrid();
+  if (gridModal.classList.contains("open")) return;
+  if (["ArrowRight", " ", "PageDown"].includes(e.key)) { e.preventDefault(); nextSlide(); }
+  else if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); prevSlide(); }
+  else if (e.key.toLowerCase() === "p") toggleAuto();
+  else if (e.key.toLowerCase() === "g") openGrid();
+  else if (e.key.toLowerCase() === "f") document.getElementById("btn-fs").click();
+  else if (e.key === "Home") goTo(0);
+  else if (e.key === "End") goTo(slides.length - 1);
+});
 
-    items.forEach((item) => {
-      const { el, box, cursor } = item;
-      const r = el.getBoundingClientRect();
-
-      if (prevTop !== null && Math.abs(r.top - prevTop) < 28) {
-        rowColIndex++;
-      } else {
-        rowColIndex = 0;
-      }
-      prevTop = r.top;
-
-      const scrollP = computeScrollProgress(el, rowColIndex, vh, bottomBoost);
-
-      if (item.currentP === null) {
-        item.currentP = scrollP;
-        item.prevScrollP = scrollP;
-      }
-
-      const deltaScrollP = scrollP - item.prevScrollP;
-
-      if (Math.abs(deltaScrollP) > 0.0001) {
-        if (deltaScrollP > 0) {
-          const rem = 1 - item.prevScrollP;
-          const ratio = rem > 0.001 ? clamp(deltaScrollP / rem) : 1;
-          item.currentP += (1 - item.currentP) * ratio;
-        } else {
-          const rem = item.prevScrollP;
-          const ratio = rem > 0.001 ? clamp((-deltaScrollP) / rem) : 1;
-          item.currentP -= item.currentP * ratio;
-        }
-        item.prevScrollP = scrollP;
-      } else if (isIdle) {
-        if (item.currentP > 0.002 && item.currentP < 0.998) {
-          const settleSpeed = 0.68;
-          if (scrollDir >= 0) {
-            item.currentP = Math.min(1, item.currentP + settleSpeed * dt);
-          } else {
-            item.currentP = Math.max(0, item.currentP - settleSpeed * dt);
-          }
-        }
-      }
-
-      item.currentP = clamp(item.currentP);
-      const p = item.currentP;
-      el.style.setProperty('--p', p.toFixed(4));
-
-      const isDrawing = p > 0.002 && p < 0.998 && r.bottom > 0 && r.top < vh;
-
-      if (isDrawing) {
-        hasActiveItem = true;
-        const curW = r.width * p;
-        const curH = r.height * p;
-        const curX = r.left + curW;
-        const curY = r.bottom - curH;
-
-        box.style.opacity = '1';
-        box.style.transform = `translate3d(${r.left}px, ${curY}px, 0)`;
-        box.style.width = `${curW}px`;
-        box.style.height = `${curH}px`;
-
-        cursor.style.opacity = '1';
-        cursor.style.transform = `translate3d(${curX - 2}px, ${curY - 2}px, 0)`;
-      } else {
-        box.style.opacity = '0';
-        cursor.style.opacity = '0';
-      }
-    });
-
-    return hasActiveItem;
+/* Mobil kaydırma (touch swipe) */
+let sx = 0, sy = 0;
+window.addEventListener("touchstart", (e) => {
+  sx = e.touches[0].clientX; sy = e.touches[0].clientY;
+}, { passive: true });
+window.addEventListener("touchend", (e) => {
+  if (gridModal.classList.contains("open")) return;
+  const dx = e.changedTouches[0].clientX - sx;
+  const dy = e.changedTouches[0].clientY - sy;
+  if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy)) {
+    if (dx < 0) nextSlide(); else prevSlide();
   }
+}, { passive: true });
 
-  function updateFxLayer() {
-    const vw = window.innerWidth;
-    const vh = window.innerHeight;
-    const sy = window.scrollY;
-    const isMobile = vw < 700;
-
-    ctx.clearRect(0, 0, vw, vh);
-
-    fxCursors.forEach((fc) => {
-      if (isMobile && !fc.mobileShow) {
-        fc.el.style.opacity = '0';
-        return;
-      }
-
-      if (fxEnergy > 0.01) {
-        const t = sy * fc.freq + fc.phase;
-        const sway = Math.sin(t) * (vw * 0.018);
-
-        let targetX;
-        if (fc.side === 'left') {
-          const slideIn = (1 - fxEnergy) * -28;
-          targetX = vw * fc.edgeOffset + sway + slideIn;
-        } else {
-          const slideIn = (1 - fxEnergy) * 28;
-          const rightSafeMargin = isMobile ? 48 : 64;
-          targetX = vw * (1 - fc.edgeOffset) - rightSafeMargin + sway + slideIn;
-        }
-
-        const targetY = vh * (fc.yBase + Math.cos(t * 0.85) * fc.yAmp);
-
-        fc.prevX = fc.x || targetX;
-        fc.prevY = fc.y || targetY;
-        fc.x = targetX;
-        fc.y = targetY;
-
-        fc.el.style.opacity = (fxEnergy * 0.48).toFixed(3);
-        fc.el.style.transform = `translate3d(${fc.x}px, ${fc.y}px, 0)`;
-
-        if (fc.clickTimer > 0) {
-          fc.clickTimer--;
-          fc.el.classList.add('clicking');
-        } else {
-          fc.el.classList.remove('clicking');
-        }
-
-        const glowRadius = 52 + Math.min(30, Math.abs(scrollVel) * 0.8);
-        const grad = ctx.createRadialGradient(fc.x, fc.y, 0, fc.x, fc.y, glowRadius);
-        grad.addColorStop(0, fc.color + '14');
-        grad.addColorStop(1, fc.color + '00');
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.arc(fc.x, fc.y, glowRadius, 0, Math.PI * 2);
-        ctx.fill();
-
-        if (Math.abs(scrollVel) > 1.5 && fc.prevX !== null) {
-          ribbons.push({
-            x1: fc.prevX,
-            y1: fc.prevY,
-            x2: fc.x,
-            y2: fc.y,
-            alpha: 0.35,
-            color: fc.color
-          });
-          if (ribbons.length > 50) ribbons.shift();
-        }
-      } else {
-        fc.el.style.opacity = '0';
-        fc.el.classList.remove('clicking');
-        fc.prevX = null;
-      }
-    });
-
-    for (let i = ribbons.length - 1; i >= 0; i--) {
-      const rb = ribbons[i];
-      rb.alpha -= 0.035;
-      if (rb.alpha <= 0) {
-        ribbons.splice(i, 1);
-        continue;
-      }
-      ctx.strokeStyle = rb.color + Math.round(rb.alpha * 255).toString(16).padStart(2, '0');
-      ctx.lineWidth = 1.4;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.moveTo(rb.x1, rb.y1);
-      ctx.lineTo(rb.x2, rb.y2);
-      ctx.stroke();
-    }
-
-    for (let i = ripples.length - 1; i >= 0; i--) {
-      const rp = ripples[i];
-      rp.r += 1.4;
-      rp.alpha -= 0.024;
-      if (rp.alpha <= 0 || rp.r >= rp.maxR) {
-        ripples.splice(i, 1);
-        continue;
-      }
-      ctx.strokeStyle = rp.color + Math.round(rp.alpha * 255).toString(16).padStart(2, '0');
-      ctx.lineWidth = 1.1;
-      ctx.beginPath();
-      ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
-      ctx.stroke();
-    }
-
-    for (let i = particles.length - 1; i >= 0; i--) {
-      const pt = particles[i];
-      pt.x += pt.vx;
-      pt.y += pt.vy;
-      pt.vy *= 0.97;
-      pt.rot += 0.06;
-      pt.alpha -= pt.decay;
-
-      if (pt.alpha <= 0) {
-        particles.splice(i, 1);
-        continue;
-      }
-
-      const hexA = Math.round(clamp(pt.alpha) * 255).toString(16).padStart(2, '0');
-      ctx.fillStyle = pt.color + hexA;
-      ctx.strokeStyle = pt.color + hexA;
-
-      if (pt.shape === 'cross') {
-        ctx.save();
-        ctx.translate(pt.x, pt.y);
-        ctx.rotate(pt.rot);
-        ctx.lineWidth = 1.2;
-        ctx.beginPath();
-        ctx.moveTo(-pt.size, 0);
-        ctx.lineTo(pt.size, 0);
-        ctx.moveTo(0, -pt.size);
-        ctx.lineTo(0, pt.size);
-        ctx.stroke();
-        ctx.restore();
-      } else if (pt.shape === 'ring') {
-        ctx.lineWidth = 1.1;
-        ctx.beginPath();
-        ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
-        ctx.stroke();
-      } else {
-        ctx.beginPath();
-        ctx.arc(pt.x, pt.y, pt.size * 0.7, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
-  }
-
-  function tick(now) {
-    const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTime) / 1000));
-    lastFrameTime = now;
-
-    const isIdle = (now - lastScrollTime) > 160;
-
-    const hasActiveItem = updateRevealElements(dt, isIdle);
-    updateFxLayer();
-
-    scrollVel *= 0.85;
-    fxEnergy = Math.max(0, fxEnergy - 1.8 * dt);
-
-    const hasFx = fxEnergy > 0.005 || particles.length > 0 || ripples.length > 0 || ribbons.length > 0;
-
-    if (hasActiveItem || hasFx) {
-      rafId = requestAnimationFrame(tick);
-    } else {
-      rafId = null;
-    }
-  }
-
-  function ensureLoop() {
-    if (!rafId) {
-      lastFrameTime = performance.now();
-      rafId = requestAnimationFrame(tick);
-    }
-  }
-
-  window.addEventListener('scroll', () => {
-    const currentY = window.scrollY;
-    const delta = currentY - lastScrollY;
-    lastScrollY = currentY;
-    lastScrollTime = performance.now();
-
-    if (Math.abs(delta) > 0.2) {
-      scrollDir = delta > 0 ? 1 : -1;
-    }
-
-    scrollVel = delta;
-    fxEnergy = 1;
-    travelAccum += Math.abs(delta);
-
-    const isMobile = window.innerWidth < 700;
-
-    if (Math.abs(delta) > 0.5) {
-      fxCursors.forEach((fc, idx) => {
-        if (isMobile && !fc.mobileShow) return;
-        if (fc.x && Math.random() < 0.28) {
-          spawnParticle(fc.x + 5, fc.y + 5, fc.color, fc.shape, delta);
-        }
-        if (travelAccum > 180 && idx === Math.floor(Math.random() * fxCursors.length)) {
-          fc.clickTimer = 7;
-          spawnRipple(fc.x + 2, fc.y + 2, fc.color);
-        }
-      });
-      if (travelAccum > 180) travelAccum = 0;
-    }
-
-    ensureLoop();
-  }, { passive: true });
-
-  window.addEventListener('resize', () => {
-    resizeCanvas();
-    ensureLoop();
-  });
-
-  /* ══════════════════ FİLTRE + ARAMA ══════════════════ */
-  const chips = [...document.querySelectorAll('.chip')];
-  const searchInput = document.querySelector('#repo-search');
-  const publicCards = [...document.querySelectorAll('#public-projects .card')];
-  const emptyState = document.querySelector('#empty-state');
-  const hint = document.querySelector('#hint');
-
-  let activeFilter = 'all';
-  let query = '';
-
-  function applyFilter() {
-    let visible = 0;
-
-    publicCards.forEach((card) => {
-      const tags = (card.dataset.tags || '').split(/\s+/);
-      const haystack = card.textContent.toLowerCase();
-      const okTag = activeFilter === 'all' || tags.includes(activeFilter);
-      const okQuery = !query || haystack.includes(query);
-      const show = okTag && okQuery;
-
-      card.classList.toggle('is-hidden', !show);
-      if (show) visible++;
-    });
-
-    if (emptyState) emptyState.style.display = visible ? 'none' : 'block';
-    if (hint) hint.textContent = `Aşağı / yukarı kaydır · ${visible} proje`;
-
-    /* gizlenen kartların çerçeve kalıntısını temizle */
-    ensureLoop();
-  }
-
-  chips.forEach((chip) => {
-    chip.addEventListener('click', () => {
-      chips.forEach((c) => c.classList.remove('active'));
-      chip.classList.add('active');
-      activeFilter = chip.dataset.filter;
-      applyFilter();
-    });
-  });
-
-  if (searchInput) {
-    searchInput.addEventListener('input', () => {
-      query = searchInput.value.trim().toLowerCase();
-      applyFilter();
-    });
-    searchInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        searchInput.value = '';
-        query = '';
-        applyFilter();
-      }
-    });
-  }
-
-  applyFilter();
-  /* ═══════════════════════════════════════════════════ */
-
-  lastScrollTime = performance.now();
-  ensureLoop();
-})();
+goTo(0);
 </script>
 </body>
 </html>
