@@ -4,6 +4,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>KahramanEdit — Tüm Projeler (Public &amp; Private)</title>
+<!--
+  ═══════════════════════════════════════════════════════════════════════
+  YENİ REPO NASIL EKLENİR?
+  1) PUBLIC repo: aşağıdaki <a class="card reveal" ...> bloğunu kopyala,
+     #public-projects içindeki .grid'in en başına yapıştır ve doldur.
+     data-tags için: modules | lsposed | tools | web  (birden fazla olabilir)
+  2) PRIVATE repo: #private-projects içindeki ŞABLON bloğunu kopyala.
+  3) En üstteki .stats-row sayaçlarını ve #hint yazısını güncelle.
+  ═══════════════════════════════════════════════════════════════════════
+-->
 <style>
 :root{
   --bg:#090b12;
@@ -136,6 +146,60 @@ p{color:var(--muted);max-width:680px;font-size:17px}
 }
 .btn.secondary{background:#121725;color:var(--text)}
 
+/* FİLTRE + ARAMA */
+.controls{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  align-items:center;
+  margin-top:26px;
+}
+.chip{
+  padding:8px 15px;
+  border-radius:999px;
+  font-size:12.5px;
+  font-weight:700;
+  background:#121725;
+  border:1px solid #ffffff18;
+  color:var(--muted);
+  cursor:pointer;
+  font-family:inherit;
+  transition:color .15s,border-color .15s,background .15s;
+}
+.chip:hover{color:var(--text);border-color:#ffffff2e}
+.chip.active{
+  background:rgba(72,217,208,.14);
+  color:var(--cyan);
+  border-color:rgba(72,217,208,.4);
+}
+.chip .n{opacity:.55;font-weight:600;margin-left:4px}
+.search-wrap{position:relative;flex:1 1 200px;max-width:320px;min-width:170px}
+.search-wrap input{
+  width:100%;
+  padding:9px 14px;
+  border-radius:999px;
+  background:#0d1220;
+  border:1px solid #ffffff18;
+  color:var(--text);
+  font:inherit;
+  font-size:13px;
+  outline:none;
+  transition:border-color .15s;
+}
+.search-wrap input:focus{border-color:rgba(72,217,208,.45)}
+.search-wrap input::placeholder{color:#6f7d9c}
+.card.is-hidden{display:none!important}
+.empty-state{
+  display:none;
+  margin-top:18px;
+  padding:26px;
+  border:1px dashed #ffffff22;
+  border-radius:18px;
+  color:var(--muted);
+  font-size:14px;
+  text-align:center;
+}
+
 .grid{
   display:grid;
   grid-template-columns:repeat(3,1fr);
@@ -199,6 +263,11 @@ a.card:hover{
   background:rgba(255, 92, 168, 0.14);
   color:#ff8ec4;
   border-color:rgba(255, 92, 168, 0.34);
+}
+.badge.new{
+  background:rgba(255, 196, 84, 0.14);
+  color:#ffc454;
+  border-color:rgba(255, 196, 84, 0.34);
 }
 .card h3{
   margin:0 0 8px;
@@ -393,7 +462,7 @@ footer a{color:var(--cyan);text-decoration:none}
 <canvas id="fx-canvas" aria-hidden="true"></canvas>
 <div id="cursor-layer" aria-hidden="true"></div>
 
-<div class="hint">Aşağı / yukarı kaydır · 20 proje</div>
+<div class="hint" id="hint">Aşağı / yukarı kaydır · 27 proje</div>
 
 <main>
   <section id="top">
@@ -404,9 +473,9 @@ footer a{color:var(--cyan);text-decoration:none}
     </h1>
     <p class="reveal">Android kernel, Magisk, KernelSU ve LSPosed modüllerinden özel yazılım araçlarına kadar geliştirdiğim tüm halka açık ve gizli depolarımın kısa ve detaylı özetleri.</p>
     <div class="stats-row reveal">
-      <div class="stat-pill">Toplam: <span>20 Proje</span></div>
-      <div class="stat-pill">Public: <span>16</span></div>
-      <div class="stat-pill priv">Private: <span>4</span></div>
+      <div class="stat-pill">Toplam: <span>27 Proje</span></div>
+      <div class="stat-pill">Public: <span>22</span></div>
+      <div class="stat-pill priv">Private: <span>5</span></div>
     </div>
     <div class="hero-actions">
       <a class="btn reveal" href="#public-projects">Projeleri İncele</a>
@@ -415,15 +484,132 @@ footer a{color:var(--cyan);text-decoration:none}
   </section>
 
   <section id="public-projects">
-    <div class="eyebrow reveal">01 / Halka Açık Depolar (16 Public Repo)</div>
+    <div class="eyebrow reveal">01 / Halka Açık Depolar (22 Public Repo)</div>
     <h2>
       <span class="type reveal">Açık kaynak modüller</span><br>
       <span class="type reveal">ve geliştirici araçları.</span>
     </h2>
     <p class="reveal">Kaynak kodlarına doğrudan erişebileceğin halka açık GitHub depolarım; kartlara tıklayarak ilgili depoya gidebilirsin.</p>
+
+    <div class="controls reveal">
+      <button class="chip active" data-filter="all">Tümü <span class="n">22</span></button>
+      <button class="chip" data-filter="modules">KernelSU / Magisk <span class="n">10</span></button>
+      <button class="chip" data-filter="lsposed">LSPosed <span class="n">6</span></button>
+      <button class="chip" data-filter="tools">Araçlar <span class="n">3</span></button>
+      <button class="chip" data-filter="web">Web / Eklenti <span class="n">3</span></button>
+      <div class="search-wrap">
+        <input id="repo-search" type="search" placeholder="Repo ara: rgb, kamera, zram…" aria-label="Repo ara" autocomplete="off">
+      </div>
+    </div>
+
     <div class="grid">
-      
-      <a class="card reveal" href="https://github.com/KahramanEdit/Panoramic-Wide" target="_blank" rel="noopener">
+
+      <!-- ══════════════ YENİ EKLENENLER (en yeni → eski) ══════════════ -->
+
+      <a class="card reveal" data-tags="lsposed" href="https://github.com/KahramanEdit/RedMagic-Trigger-Unlocker" target="_blank" rel="noopener">
+        <div>
+          <div class="card-top">
+            <span class="symbol">🎮</span>
+            <div class="badges">
+              <span class="badge lang">LSPosed</span>
+              <span class="badge">PUBLIC</span>
+              <span class="badge new">YENİ</span>
+            </div>
+          </div>
+          <h3>RedMagic-Trigger-Unlocker</h3>
+          <p class="card-short">Evidence-based trigger, sensitivity and lock unlocker for RedMagic 11 Pro. Every feature is individually toggleable.</p>
+          <div class="card-long">🎮 TGK omuz tuşu kilitleri, 2× Rapid Fire, AI Trigger, ZTE feature flag ve makro aralığı — her hook, decompile edilmiş kaynak + canlı cihaz çıktısıyla kanıtlanmış. Ayrıca jiroskop/fare hassasiyeti çarpanları ve GameSpace zaman kilitleri. v1.1.0 · ~29 KB pure Java/Xposed.</div>
+        </div>
+        <div class="card-purpose"><strong>Açık Kaynak:</strong> GitHub reposunu görüntüle ↗</div>
+      </a>
+
+      <a class="card reveal" data-tags="modules tools" href="https://github.com/KahramanEdit/Nubia-Stock-Restorer" target="_blank" rel="noopener">
+        <div>
+          <div class="card-top">
+            <span class="symbol">🔄</span>
+            <div class="badges">
+              <span class="badge lang">Magisk / KernelSU</span>
+              <span class="badge">PUBLIC</span>
+              <span class="badge new">YENİ</span>
+            </div>
+          </div>
+          <h3>Nubia-Stock-Restorer</h3>
+          <p class="card-short">One-click 5x parallel factory version restorer &amp; persistent boot-time update blocker for Nubia / RedMagic system apps (Android 16 / Root).</p>
+          <div class="card-long">🔄 Nubia/RedMagic sistem uygulamalarını fabrika sürümüne 5 paralel iş parçacığıyla geri döndürür (uninstall-system-updates + fallback install-multiple -d) ve /data/adb/service.d üzerindeki watchdog ile her açılışta + 15 dakikada bir sessiz güncellemeleri geri alır. LSPosed hook'larının bozulmasını engeller.</div>
+        </div>
+        <div class="card-purpose"><strong>Açık Kaynak:</strong> GitHub reposunu görüntüle ↗</div>
+      </a>
+
+      <a class="card reveal" data-tags="tools" href="https://github.com/KahramanEdit/redmagic11-dual-a2dp-port" target="_blank" rel="noopener">
+        <div>
+          <div class="card-top">
+            <span class="symbol">🔊</span>
+            <div class="badges">
+              <span class="badge lang">Reverse Eng.</span>
+              <span class="badge">PUBLIC</span>
+              <span class="badge new">YENİ</span>
+            </div>
+          </div>
+          <h3>redmagic11-dual-a2dp-port</h3>
+          <p class="card-short">Porting Xiaomi Mi17's Dual-A2DP (multi_a2dp) feature to RedMagic 11 Pro. Reverse-engineering findings + help wanted.</p>
+          <div class="card-long">🔊 Aynı anda iki Bluetooth kulaklığa ses gönderme (multi_a2dp / Dual-A2DP) özelliğini RedMagic 11 Pro'ya taşıma denemesi. Tersine mühendislik bulguları, framework farkları ve topluluktan yardım çağrısı içeren araştırma deposu.</div>
+        </div>
+        <div class="card-purpose"><strong>Açık Kaynak:</strong> GitHub reposunu görüntüle ↗</div>
+      </a>
+
+      <a class="card reveal" data-tags="modules" href="https://github.com/KahramanEdit/NX809J-CPU-Cluster-Lock" target="_blank" rel="noopener">
+        <div>
+          <div class="card-top">
+            <span class="symbol">⚙️</span>
+            <div class="badges">
+              <span class="badge lang">Magisk / KernelSU</span>
+              <span class="badge">PUBLIC</span>
+              <span class="badge new">YENİ</span>
+            </div>
+          </div>
+          <h3>NX809J-CPU-Cluster-Lock</h3>
+          <p class="card-short">Smart 2-stage thermal &amp; frequency clamp Magisk/KernelSU module for Nubia RedMagic 11 Pro (NX809J) to eliminate V-dip throttling.</p>
+          <div class="card-long">⚙️ RedMagic 11 Pro'da ani voltaj düşüşü (V-dip) kaynaklı frekans kırpmalarını engelleyen iki aşamalı termal + frekans sınırlama modülü. Sıcaklık eşiklerine göre cluster bazlı çalışır; oyun sırasında performans düşüşünü engellemeyi hedefler.</div>
+        </div>
+        <div class="card-purpose"><strong>Açık Kaynak:</strong> GitHub reposunu görüntüle ↗</div>
+      </a>
+
+      <a class="card reveal" data-tags="web" href="https://github.com/KahramanEdit/AI-Chat-Summarizer" target="_blank" rel="noopener">
+        <div>
+          <div class="card-top">
+            <span class="symbol">🤖</span>
+            <div class="badges">
+              <span class="badge lang">JS / Ext</span>
+              <span class="badge">PUBLIC</span>
+              <span class="badge new">YENİ</span>
+            </div>
+          </div>
+          <h3>AI-Chat-Summarizer</h3>
+          <p class="card-short">One-click Manifest V3 browser extension to extract, summarize, and copy AI conversations (DeepSeek, Gemini, Claude, Copilot, ChatGPT) into structured handoff notes.</p>
+          <div class="card-long">🤖 DeepSeek, Gemini, Claude, Copilot ve ChatGPT sohbetlerini tek tıkla ayıklayıp yapılandırılmış "handoff notuna" çeviren Manifest V3 tarayıcı eklentisi. Uzun konuşmaları başka bir modele taşımak veya arşivlemek için tasarlandı.</div>
+        </div>
+        <div class="card-purpose"><strong>Açık Kaynak:</strong> GitHub reposunu görüntüle ↗</div>
+      </a>
+
+      <a class="card reveal" data-tags="web" href="https://github.com/KahramanEdit/KahramanEdit.github.io" target="_blank" rel="noopener">
+        <div>
+          <div class="card-top">
+            <span class="symbol">🌐</span>
+            <div class="badges">
+              <span class="badge lang">HTML / JS</span>
+              <span class="badge">PUBLIC</span>
+            </div>
+          </div>
+          <h3>KahramanEdit.github.io</h3>
+          <p class="card-short">Bu sayfanın kaynağı — tüm public ve private depoların tanıtım portfolyosu (GitHub Pages).</p>
+          <div class="card-long">🌐 Tek dosyalık portfolyo: koyu tema, kaydırma ile sol alttan açılan clip-path reveal animasyonları, canvas partikül/ribbon efektleri, sahte imleç katmanı, repo filtreleme ve canlı arama. Bağımlılık yok, build yok.</div>
+        </div>
+        <div class="card-purpose"><strong>Açık Kaynak:</strong> GitHub reposunu görüntüle ↗</div>
+      </a>
+
+      <!-- ══════════════ MEVCUT PROJELER ══════════════ -->
+
+      <a class="card reveal" data-tags="web" href="https://github.com/KahramanEdit/Panoramic-Wide" target="_blank" rel="noopener">
         <div>
           <div class="card-top">
             <span class="symbol">🧠</span>
@@ -438,87 +624,45 @@ footer a{color:var(--cyan);text-decoration:none}
         </div>
         <div class="card-purpose"><strong>Açık Kaynak:</strong> GitHub reposunu görüntüle ↗</div>
       </a>
-      <a class="card reveal" href="https://github.com/KahramanEdit/AuracastControl" target="_blank" rel="noopener">
+
+      <a class="card reveal" data-tags="lsposed" href="https://github.com/KahramanEdit/Arctis-Mobile-EQ" target="_blank" rel="noopener">
         <div>
           <div class="card-top">
             <span class="symbol">🎧</span>
             <div class="badges">
-              <span class="badge lang">Repo</span>
-              <span class="badge">PUBLIC</span>
-            </div>
-          </div>
-          <h3>AuracastControl</h3>
-          <p class="card-short">KernelSU modülü ile RedMagic 11 Pro&#x27;da Auracast (LE Audio Broadcast) yayını kontrol edin. WebUI + komut satırı arayüzü.</p>
-          <div class="card-long">RedMagic 11 Pro için Auracast (LE Audio Broadcast) yayınlarını zahmetsizce yönetin. KernelSU entegrasyonu sayesinde WebUI üzerinden tek dokunuşla yayın başlatın, durdurun ve yapılandırın. Neden AuracastControl? RedMagic OS (Nubia), donanım desteklemesine rağmen Auracast arayüzünü...</div>
-        </div>
-        <div class="card-purpose"><strong>Açık Kaynak:</strong> GitHub reposunu görüntüle ↗</div>
-      </a>
-      <a class="card reveal" href="https://github.com/KahramanEdit/Arctis-Mobile-EQ" target="_blank" rel="noopener">
-        <div>
-          <div class="card-top">
-            <span class="symbol">🧠</span>
-            <div class="badges">
-              <span class="badge lang">Repo</span>
+              <span class="badge lang">LSPosed</span>
               <span class="badge">PUBLIC</span>
             </div>
           </div>
           <h3>Arctis-Mobile-EQ</h3>
           <p class="card-short">An LSPosed module that unlocks custom 10-band Parametric EQ tuning directly within the SteelSeries Arctis Companion mobile app. Bypass restrictive presets to tweak gain, frequency, and Q-factor on the fly—no PC required. Use at your own risk.</p>
-          <div class="card-long">🎮 Arctis Custom EQ Unlock the full 10-band Parametric EQ potential of your SteelSeries Arctis headphones! Because the mobile app shouldn&#x27;t limit what your hardware can do. While the PC version of SteelSeries GG allows full parametric EQ adjustments, the official mobile app locks users...</div>
+          <div class="card-long">🎮 Arctis Custom EQ Unlock the full 10-band Parametric EQ potential of your SteelSeries Arctis headphones! Because the mobile app shouldn't limit what your hardware can do. While the PC version of SteelSeries GG allows full parametric EQ adjustments, the official mobile app locks users...</div>
         </div>
         <div class="card-purpose"><strong>Açık Kaynak:</strong> GitHub reposunu görüntüle ↗</div>
       </a>
-      <a class="card reveal" href="https://github.com/KahramanEdit/redmagic-rgb-cycle" target="_blank" rel="noopener">
+
+      <a class="card reveal" data-tags="modules" href="https://github.com/KahramanEdit/Magisk-GifBoot" target="_blank" rel="noopener">
         <div>
           <div class="card-top">
             <span class="symbol">🌈</span>
             <div class="badges">
-              <span class="badge lang">Repo</span>
-              <span class="badge">PUBLIC</span>
-            </div>
-          </div>
-          <h3>redmagic-rgb-cycle</h3>
-          <p class="card-short">&quot;KernelSU-based RGB control center for RedMagic 11 Pro. Synchronizes logo, trigger and fan LEDs via AW22XXX LED driver; real-time management with WebUI.&quot;</p>
-          <div class="card-long">RedMagic AW22XXX RGB Control Center KernelSU-based RGB control center for RedMagic 11 Pro. Synchronizes logo, trigger and fan LEDs via AW22XXX LED driver; real-time management with WebUI. Why This Module? RedMagic hardware supports RGB effects, but the software is limited. This module...</div>
-        </div>
-        <div class="card-purpose"><strong>Açık Kaynak:</strong> GitHub reposunu görüntüle ↗</div>
-      </a>
-      <a class="card reveal" href="https://github.com/KahramanEdit/RedMagic-GameSpace-Key-Redirect" target="_blank" rel="noopener">
-        <div>
-          <div class="card-top">
-            <span class="symbol">🎮</span>
-            <div class="badges">
-              <span class="badge lang">Repo</span>
-              <span class="badge">PUBLIC</span>
-            </div>
-          </div>
-          <h3>RedMagic-GameSpace-Key-Redirect</h3>
-          <p class="card-short">Remap the RedMagic 11 Pro GameSpace side key to launch any app. KernelSU/Magisk module with a small EN/TR WebUI.</p>
-          <div class="card-long">RedMagic GameSpace Key Redirect Remap the RedMagic GameSpace side key to launch any app you choose, from a small KernelSU WebUI. A tiny root module for the RedMagic 11 Pro (REDMAGICOS 11, Android 16). No APK, no background service, no daemon: the module only writes the same system...</div>
-        </div>
-        <div class="card-purpose"><strong>Açık Kaynak:</strong> GitHub reposunu görüntüle ↗</div>
-      </a>
-      <a class="card reveal" href="https://github.com/KahramanEdit/Magisk-GifBoot" target="_blank" rel="noopener">
-        <div>
-          <div class="card-top">
-            <span class="symbol">🌈</span>
-            <div class="badges">
-              <span class="badge lang">Repo</span>
+              <span class="badge lang">Magisk / KernelSU</span>
               <span class="badge">PUBLIC</span>
             </div>
           </div>
           <h3>Magisk-GifBoot</h3>
           <p class="card-short">A Magisk/KernelSU module to convert any GIF or video into a perfectly scaled Android boot animation.</p>
-          <div class="card-long">🎬 GifBoot (Boot Animation Maker) Turn any GIF or Video into a Custom Android Boot Animation. A Magisk/KernelSU module script that converts your favorite GIFs or videos into a perfectly scaled Android bootanimation.zip tailored to your device&#x27;s exact screen resolution. 📖 The Problem...</div>
+          <div class="card-long">🎬 GifBoot (Boot Animation Maker) Turn any GIF or Video into a Custom Android Boot Animation. A Magisk/KernelSU module script that converts your favorite GIFs or videos into a perfectly scaled Android bootanimation.zip tailored to your device's exact screen resolution. 📖 The Problem...</div>
         </div>
         <div class="card-purpose"><strong>Açık Kaynak:</strong> GitHub reposunu görüntüle ↗</div>
       </a>
-      <a class="card reveal" href="https://github.com/KahramanEdit/Zip2Txt" target="_blank" rel="noopener">
+
+      <a class="card reveal" data-tags="tools" href="https://github.com/KahramanEdit/Zip2Txt" target="_blank" rel="noopener">
         <div>
           <div class="card-top">
             <span class="symbol">📋</span>
             <div class="badges">
-              <span class="badge lang">Repo</span>
+              <span class="badge lang">Araç</span>
               <span class="badge">PUBLIC</span>
             </div>
           </div>
@@ -528,42 +672,29 @@ footer a{color:var(--cyan);text-decoration:none}
         </div>
         <div class="card-purpose"><strong>Açık Kaynak:</strong> GitHub reposunu görüntüle ↗</div>
       </a>
-      <a class="card reveal" href="https://github.com/KahramanEdit/synclite" target="_blank" rel="noopener">
-        <div>
-          <div class="card-top">
-            <span class="symbol">🧠</span>
-            <div class="badges">
-              <span class="badge lang">Kotlin</span>
-              <span class="badge">PUBLIC</span>
-            </div>
-          </div>
-          <h3>synclite</h3>
-          <p class="card-short">SyncLite İki Android cihazda senkron müzik çalar. Aynı ağdaki iki telefon PLAY / PAUSE / STOP / NEXT / PREV / SEEK komutlarını milisaniye hassasiyetle birlikte uygular.</p>
-          <div class="card-long">İki Android cihazda senkron müzik çalar. Aynı ağdaki iki telefon PLAY / PAUSE / STOP / NEXT / PREV / SEEK komutlarını milisaniye hassasiyetle birlikte uygular. 🎵 Hızlı tarama — MediaStore.Audio ile 300+ şarkıyı 8ms&#x27;de bulur 🔄 Saat senkronizasyonu — UDP üzerinden NTP-benzeri offset hesabı...</div>
-        </div>
-        <div class="card-purpose"><strong>Açık Kaynak:</strong> GitHub reposunu görüntüle ↗</div>
-      </a>
-      <a class="card reveal" href="https://github.com/KahramanEdit/GameSpace-Auto-Sync" target="_blank" rel="noopener">
+
+      <a class="card reveal" data-tags="lsposed" href="https://github.com/KahramanEdit/GameSpace-Auto-Sync" target="_blank" rel="noopener">
         <div>
           <div class="card-top">
             <span class="symbol">🎮</span>
             <div class="badges">
-              <span class="badge lang">Repo</span>
+              <span class="badge lang">LSPosed</span>
               <span class="badge">PUBLIC</span>
             </div>
           </div>
           <h3>GameSpace-Auto-Sync</h3>
-          <p class="card-short">An LSPosed module for Nubia/ RedMagic devices to automatically backup, restore, and manage Game Space  apps.</p>
+          <p class="card-short">An LSPosed module for Nubia/ RedMagic devices to automatically backup, restore, and manage Game Space apps.</p>
           <div class="card-long">🎮 GameSpace Auto Sync Never lose your Game Space library again. An LSPosed module designed for Nubia / RedMagic devices to automatically backup, restore, and manage your Game Space (cn.nubia.gamelauncher) library. Features • Requirements • Installation • Disclaimer 📖 The Problem If you...</div>
         </div>
         <div class="card-purpose"><strong>Açık Kaynak:</strong> GitHub reposunu görüntüle ↗</div>
       </a>
-      <a class="card reveal" href="https://github.com/KahramanEdit/NX809J-165Hz-DTBO" target="_blank" rel="noopener">
+
+      <a class="card reveal" data-tags="modules" href="https://github.com/KahramanEdit/NX809J-165Hz-DTBO" target="_blank" rel="noopener">
         <div>
           <div class="card-top">
             <span class="symbol">⚡</span>
             <div class="badges">
-              <span class="badge lang">Repo</span>
+              <span class="badge lang">DTBO</span>
               <span class="badge">PUBLIC</span>
             </div>
           </div>
@@ -573,27 +704,45 @@ footer a{color:var(--cyan);text-decoration:none}
         </div>
         <div class="card-purpose"><strong>Açık Kaynak:</strong> GitHub reposunu görüntüle ↗</div>
       </a>
-      <a class="card reveal" href="https://github.com/KahramanEdit/CameraZoomSlowmotionUnlock" target="_blank" rel="noopener">
+
+      <a class="card reveal" data-tags="modules" href="https://github.com/KahramanEdit/RedMagic-GameSpace-Key-Redirect" target="_blank" rel="noopener">
         <div>
           <div class="card-top">
-            <span class="symbol">🎥</span>
+            <span class="symbol">🎮</span>
             <div class="badges">
-              <span class="badge lang">Repo</span>
+              <span class="badge lang">Magisk / KernelSU</span>
               <span class="badge">PUBLIC</span>
             </div>
           </div>
-          <h3>CameraZoomSlowmotionUnlock</h3>
-          <p class="card-short">LSPosed module  that unlocks 100x digital zoom in the RedMagic 11 Pro stock Nubia Camera app.</p>
-          <div class="card-long">CameraZoomUnlock Unlock 100x digital zoom and 1920fps super slow-motion in the RedMagic 11 Pro stock camera app An LSPosed module that removes artificial software limits in Nubia&#x27;s stock camera (com.android.camera): x → 100x digital zoom in the zoom arc slider fps → 1920fps super...</div>
+          <h3>RedMagic-GameSpace-Key-Redirect</h3>
+          <p class="card-short">Remap the RedMagic 11 Pro GameSpace side key to launch any app. KernelSU/Magisk module with a small EN/TR WebUI.</p>
+          <div class="card-long">RedMagic GameSpace Key Redirect Remap the GameSpace side key to launch any app you choose, from a small KernelSU WebUI. A tiny root module for the RedMagic 11 Pro (REDMAGICOS 11, Android 16). No APK, no background service, no daemon: the module only writes the same system...</div>
         </div>
         <div class="card-purpose"><strong>Açık Kaynak:</strong> GitHub reposunu görüntüle ↗</div>
       </a>
-      <a class="card reveal" href="https://github.com/KahramanEdit/RedMagic-11-Pro-ZRAM-16GB-RamSlider" target="_blank" rel="noopener">
+
+      <a class="card reveal" data-tags="lsposed" href="https://github.com/KahramanEdit/GameStretchUnlock" target="_blank" rel="noopener">
+        <div>
+          <div class="card-top">
+            <span class="symbol">🎮</span>
+            <div class="badges">
+              <span class="badge lang">LSPosed</span>
+              <span class="badge">PUBLIC</span>
+            </div>
+          </div>
+          <h3>GameStretchUnlock</h3>
+          <p class="card-short">LSPosed module for RedMagic Free Screen — stretches game content to fullscreen instead of showing letterbox black bars.</p>
+          <div class="card-long">🎮 GameStretchUnlock Stretches game content to fill the entire display instead of showing letterbox black bars when using RedMagic's "Free Screen" feature. 📖 What does it do? RedMagic's Game Space "Free Screen" feature lets you play portrait-only games in landscape using custom aspect...</div>
+        </div>
+        <div class="card-purpose"><strong>Açık Kaynak:</strong> GitHub reposunu görüntüle ↗</div>
+      </a>
+
+      <a class="card reveal" data-tags="modules" href="https://github.com/KahramanEdit/RedMagic-11-Pro-ZRAM-16GB-RamSlider" target="_blank" rel="noopener">
         <div>
           <div class="card-top">
             <span class="symbol">🧠</span>
             <div class="badges">
-              <span class="badge lang">Repo</span>
+              <span class="badge lang">Magisk / LSPosed</span>
               <span class="badge">PUBLIC</span>
             </div>
           </div>
@@ -603,42 +752,29 @@ footer a{color:var(--cyan);text-decoration:none}
         </div>
         <div class="card-purpose"><strong>Açık Kaynak:</strong> GitHub reposunu görüntüle ↗</div>
       </a>
-      <a class="card reveal" href="https://github.com/KahramanEdit/GameStretchUnlock" target="_blank" rel="noopener">
-        <div>
-          <div class="card-top">
-            <span class="symbol">🎮</span>
-            <div class="badges">
-              <span class="badge lang">Repo</span>
-              <span class="badge">PUBLIC</span>
-            </div>
-          </div>
-          <h3>GameStretchUnlock</h3>
-          <p class="card-short">LSPosed module for RedMagic Free Screen — stretches game content to fullscreen instead of showing letterbox black bars.</p>
-          <div class="card-long">🎮 GameStretchUnlock Stretches game content to fill the entire display instead of showing letterbox black bars when using RedMagic&#x27;s &quot;Free Screen&quot; feature. 📖 What does it do? RedMagic&#x27;s Game Space &quot;Free Screen&quot; feature lets you play portrait-only games in landscape using custom aspect...</div>
-        </div>
-        <div class="card-purpose"><strong>Açık Kaynak:</strong> GitHub reposunu görüntüle ↗</div>
-      </a>
-      <a class="card reveal" href="https://github.com/KahramanEdit/MagicControl" target="_blank" rel="noopener">
+
+      <a class="card reveal" data-tags="modules" href="https://github.com/KahramanEdit/MagicControl" target="_blank" rel="noopener">
         <div>
           <div class="card-top">
             <span class="symbol">🔥</span>
             <div class="badges">
-              <span class="badge lang">Repo</span>
+              <span class="badge lang">Magisk</span>
               <span class="badge">PUBLIC</span>
             </div>
           </div>
           <h3>MagicControl</h3>
-          <p class="card-short">Magisk module for charge/ vibration/touch/brightness/thermal control</p>
+          <p class="card-short">Magisk module for charge / vibration / touch / brightness / thermal control</p>
           <div class="card-long">A Magisk module for advanced device control. Charge separation — stops charging at a threshold, with optional delay Charge boost — removes current restriction when charge separation is off Vibration boost — gain / duration / vmax tuning Touch optimization — global or per-app high report...</div>
         </div>
         <div class="card-purpose"><strong>Açık Kaynak:</strong> GitHub reposunu görüntüle ↗</div>
       </a>
-      <a class="card reveal" href="https://github.com/KahramanEdit/ForceMax-RedMagic" target="_blank" rel="noopener">
+
+      <a class="card reveal" data-tags="modules" href="https://github.com/KahramanEdit/ForceMax-RedMagic" target="_blank" rel="noopener">
         <div>
           <div class="card-top">
             <span class="symbol">❄️</span>
             <div class="badges">
-              <span class="badge lang">Repo</span>
+              <span class="badge lang">Magisk / KernelSU</span>
               <span class="badge">PUBLIC</span>
             </div>
           </div>
@@ -648,34 +784,119 @@ footer a{color:var(--cyan);text-decoration:none}
         </div>
         <div class="card-purpose"><strong>Açık Kaynak:</strong> GitHub reposunu görüntüle ↗</div>
       </a>
-      <a class="card reveal" href="https://github.com/KahramanEdit/DiabloSuperUnlock" target="_blank" rel="noopener">
+
+      <a class="card reveal" data-tags="lsposed" href="https://github.com/KahramanEdit/CameraZoomSlowmotionUnlock" target="_blank" rel="noopener">
+        <div>
+          <div class="card-top">
+            <span class="symbol">🎥</span>
+            <div class="badges">
+              <span class="badge lang">LSPosed</span>
+              <span class="badge">PUBLIC</span>
+            </div>
+          </div>
+          <h3>CameraZoomSlowmotionUnlock</h3>
+          <p class="card-short">LSPosed module that unlocks 100x digital zoom in the RedMagic 11 Pro stock Nubia Camera app.</p>
+          <div class="card-long">CameraZoomUnlock Unlock 100x digital zoom and 1920fps super slow-motion in the RedMagic 11 Pro stock camera app An LSPosed module that removes artificial software limits in Nubia's stock camera (com.android.camera): x → 100x digital zoom in the zoom arc slider fps → 1920fps super...</div>
+        </div>
+        <div class="card-purpose"><strong>Açık Kaynak:</strong> GitHub reposunu görüntüle ↗</div>
+      </a>
+
+      <a class="card reveal" data-tags="lsposed" href="https://github.com/KahramanEdit/DiabloSuperUnlock" target="_blank" rel="noopener">
         <div>
           <div class="card-top">
             <span class="symbol">🔥</span>
             <div class="badges">
-              <span class="badge lang">Repo</span>
+              <span class="badge lang">LSPosed</span>
               <span class="badge">PUBLIC</span>
             </div>
           </div>
           <h3>DiabloSuperUnlock</h3>
           <p class="card-short">LSPosed module for RedMagic GameAssist — enables Diablo mode and Superior Pic Quality (Super Resolution) to work simultaneously.</p>
-          <div class="card-long">Diablo Super Unlock An LSPosed module for RedMagic GameAssist that removes the &quot;Please turn off Superior Pic Quality first&quot; restriction. Diablo mode and Superior Pic Quality (Super Resolution) can now be used at the same time. 📦 Included Modules This release contains 3 modules — install...</div>
+          <div class="card-long">Diablo Super Unlock An LSPosed module for RedMagic GameAssist that removes the "Please turn off Superior Pic Quality first" restriction. Diablo mode and Superior Pic Quality (Super Resolution) can now be used at the same time. 📦 Included Modules This release contains 3 modules — install...</div>
         </div>
         <div class="card-purpose"><strong>Açık Kaynak:</strong> GitHub reposunu görüntüle ↗</div>
       </a>
+
+      <a class="card reveal" data-tags="tools" href="https://github.com/KahramanEdit/synclite" target="_blank" rel="noopener">
+        <div>
+          <div class="card-top">
+            <span class="symbol">🎵</span>
+            <div class="badges">
+              <span class="badge lang">Kotlin</span>
+              <span class="badge">PUBLIC</span>
+            </div>
+          </div>
+          <h3>synclite</h3>
+          <p class="card-short">SyncLite İki Android cihazda senkron müzik çalar. Aynı ağdaki iki telefon PLAY / PAUSE / STOP / NEXT / PREV / SEEK komutlarını milisaniye hassasiyetle birlikte uygular.</p>
+          <div class="card-long">İki Android cihazda senkron müzik çalar. Aynı ağdaki iki telefon PLAY / PAUSE / STOP / NEXT / PREV / SEEK komutlarını milisaniye hassasiyetle birlikte uygular. 🎵 Hızlı tarama — MediaStore.Audio ile 300+ şarkıyı 8ms'de bulur 🔄 Saat senkronizasyonu — UDP üzerinden NTP-benzeri offset hesabı...</div>
+        </div>
+        <div class="card-purpose"><strong>Açık Kaynak:</strong> GitHub reposunu görüntüle ↗</div>
+      </a>
+
+      <a class="card reveal" data-tags="modules" href="https://github.com/KahramanEdit/redmagic-rgb-cycle" target="_blank" rel="noopener">
+        <div>
+          <div class="card-top">
+            <span class="symbol">🌈</span>
+            <div class="badges">
+              <span class="badge lang">KernelSU</span>
+              <span class="badge">PUBLIC</span>
+            </div>
+          </div>
+          <h3>redmagic-rgb-cycle</h3>
+          <p class="card-short">"KernelSU-based RGB control center for RedMagic 11 Pro. Synchronizes logo, trigger and fan LEDs via AW22XXX LED driver; real-time management with WebUI."</p>
+          <div class="card-long">RedMagic AW22XXX RGB Control Center KernelSU-based RGB control center for RedMagic 11 Pro. Synchronizes logo, trigger and fan LEDs via AW22XXX LED driver; real-time management with WebUI. Why This Module? RedMagic hardware supports RGB effects, but the software is limited. This module...</div>
+        </div>
+        <div class="card-purpose"><strong>Açık Kaynak:</strong> GitHub reposunu görüntüle ↗</div>
+      </a>
+
+      <a class="card reveal" data-tags="modules" href="https://github.com/KahramanEdit/AuracastControl" target="_blank" rel="noopener">
+        <div>
+          <div class="card-top">
+            <span class="symbol">🎧</span>
+            <div class="badges">
+              <span class="badge lang">KernelSU</span>
+              <span class="badge">PUBLIC</span>
+            </div>
+          </div>
+          <h3>AuracastControl</h3>
+          <p class="card-short">KernelSU modülü ile RedMagic 11 Pro'da Auracast (LE Audio Broadcast) yayını kontrol edin. WebUI + komut satırı arayüzü.</p>
+          <div class="card-long">RedMagic 11 Pro için Auracast (LE Audio Broadcast) yayınlarını zahmetsizce yönetin. KernelSU entegrasyonu sayesinde WebUI üzerinden tek dokunuşla yayın başlatın, durdurun ve yapılandırın. Neden AuracastControl? RedMagic OS (Nubia), donanım desteklemesine rağmen Auracast arayüzünü...</div>
+        </div>
+        <div class="card-purpose"><strong>Açık Kaynak:</strong> GitHub reposunu görüntüle ↗</div>
+      </a>
+
     </div>
+
+    <div class="empty-state" id="empty-state">Aramanla eşleşen repo yok. Farklı bir kelime dene veya <strong>Tümü</strong> filtresine dön.</div>
   </section>
 
-  
+
   <section id="private-projects">
-    <div class="eyebrow reveal">02 / Özel Depolar (4 Private Proje)</div>
+    <div class="eyebrow reveal">02 / Özel Depolar (5 Private Proje)</div>
     <h2>
       <span class="type reveal">Özel geliştirme</span><br>
       <span class="type reveal">ve gizli projeler.</span>
     </h2>
     <p class="reveal">Henüz dışarıya açılmamış veya özel kullanıma yönelik geliştirdiğim projeler. Bu depoların bağlantıları gizli tutulur.</p>
     <div class="grid">
-      
+
+      <article class="card private-card reveal">
+        <div>
+          <div class="card-top">
+            <span class="symbol">🛠️</span>
+            <div class="badges">
+              <span class="badge lang">Termux / LSPosed</span>
+              <span class="badge pink">🔒 PRIVATE</span>
+              <span class="badge new">YENİ</span>
+            </div>
+          </div>
+          <h3>Redmagic-11-Pro-Build-Apk</h3>
+          <p class="card-short">Steps to create an LSPosed module using Termux on my RedMagic 11 Pro phone.</p>
+          <div class="card-long private-long">🛠️ Telefondan, PC olmadan LSPosed modülü derleme rehberi. Termux ARM64 üzerinde aapt2 + d8/r8 + apksigner zinciriyle kaynaktan imzalı APK üretimi; AndroidManifest, xposed_init, scope tanımı ve hata ayıklama adımları. Tüm süreç RedMagic 11 Pro (Android 16) üzerinde test edildi.</div>
+        </div>
+        <div class="card-purpose private-foot"><strong>🔒 Özel Proje:</strong> Kaynak kodu gizlidir, bağlantı paylaşılmaz.</div>
+      </article>
+
       <article class="card private-card reveal">
         <div>
           <div class="card-top">
@@ -691,6 +912,7 @@ footer a{color:var(--cyan);text-decoration:none}
         </div>
         <div class="card-purpose private-foot"><strong>🔒 Özel Proje:</strong> Kaynak kodu gizlidir, bağlantı paylaşılmaz.</div>
       </article>
+
       <article class="card private-card reveal">
         <div>
           <div class="card-top">
@@ -702,10 +924,11 @@ footer a{color:var(--cyan);text-decoration:none}
           </div>
           <h3>Android-Mod-Template</h3>
           <p class="card-short">MY Android-Mod-Templates</p>
-          <div class="card-long private-long">Sen uzman bir Android Mod Geliştiricisi ve LSPosed/Magisk modülü yazılımcısısın. Benimle bu kurallar çerçevesinde çalışacaksın. Bundan sonraki tüm isteklerimde bu &quot;Sistem Kuralları&quot;nı (Master Prompt) referans al. Başlık, kısa açıklama, readme , versiyon adı, versiyon açıklaması hepsi için...</div>
+          <div class="card-long private-long">Sen uzman bir Android Mod Geliştiricisi ve LSPosed/Magisk modülü yazılımcısısın. Benimle bu kurallar çerçevesinde çalışacaksın. Bundan sonraki tüm isteklerimde bu "Sistem Kuralları"nı (Master Prompt) referans al. Başlık, kısa açıklama, readme , versiyon adı, versiyon açıklaması hepsi için...</div>
         </div>
         <div class="card-purpose private-foot"><strong>🔒 Özel Proje:</strong> Kaynak kodu gizlidir, bağlantı paylaşılmaz.</div>
       </article>
+
       <article class="card private-card reveal">
         <div>
           <div class="card-top">
@@ -716,11 +939,12 @@ footer a{color:var(--cyan);text-decoration:none}
             </div>
           </div>
           <h3>Unity-AI-Mod-Engine</h3>
-          <p class="card-short">An advanced Magisk/KernelSU  module for Unity/IL2CPP games. Features memory dumping, offset generation, Lua script creation, and AI-assisted WebUI integration.</p>
+          <p class="card-short">An advanced Magisk/KernelSU module for Unity/IL2CPP games. Features memory dumping, offset generation, Lua script creation, and AI-assisted WebUI integration.</p>
           <div class="card-long private-long">🧠 Unity AI Mod Engine Next-Generation Memory Dumping &amp; Script Generation for Unity Games An advanced, AI-assisted Magisk/KernelSU module designed to automate the process of memory dumping, offset extraction, and Lua script generation for Unity/IL2CPP games. 📖 The Problem Modding...</div>
         </div>
         <div class="card-purpose private-foot"><strong>🔒 Özel Proje:</strong> Kaynak kodu gizlidir, bağlantı paylaşılmaz.</div>
       </article>
+
       <article class="card private-card reveal">
         <div>
           <div class="card-top">
@@ -736,6 +960,28 @@ footer a{color:var(--cyan);text-decoration:none}
         </div>
         <div class="card-purpose private-foot"><strong>🔒 Özel Proje:</strong> Kaynak kodu gizlidir, bağlantı paylaşılmaz.</div>
       </article>
+
+      <!-- ══════════════════════════════════════════════════════════════════
+           YENİ ÖZEL REPO ŞABLONU — bu yorumu kaldır, REPO-ADI / AÇIKLAMA /
+           UZUN AÇIKLAMA ve emojiyi doldur. Kaç tane istersen çoğalt.
+           ══════════════════════════════════════════════════════════════════
+      <article class="card private-card reveal">
+        <div>
+          <div class="card-top">
+            <span class="symbol">🔒</span>
+            <div class="badges">
+              <span class="badge lang">Private</span>
+              <span class="badge pink">🔒 PRIVATE</span>
+            </div>
+          </div>
+          <h3>REPO-ADI</h3>
+          <p class="card-short">KISA AÇIKLAMA (1-2 cümle, İngilizce veya Türkçe).</p>
+          <div class="card-long private-long">UZUN AÇIKLAMA — ne işe yarar, nasıl çalışır, hangi teknoloji (2-3 cümle).</div>
+        </div>
+        <div class="card-purpose private-foot"><strong>🔒 Özel Proje:</strong> Kaynak kodu gizlidir, bağlantı paylaşılmaz.</div>
+      </article>
+      ══════════════════════════════════════════════════════════════════ -->
+
     </div>
   </section>
 
@@ -1173,6 +1419,63 @@ footer a{color:var(--cyan);text-decoration:none}
     resizeCanvas();
     ensureLoop();
   });
+
+  /* ══════════════════ FİLTRE + ARAMA ══════════════════ */
+  const chips = [...document.querySelectorAll('.chip')];
+  const searchInput = document.querySelector('#repo-search');
+  const publicCards = [...document.querySelectorAll('#public-projects .card')];
+  const emptyState = document.querySelector('#empty-state');
+  const hint = document.querySelector('#hint');
+
+  let activeFilter = 'all';
+  let query = '';
+
+  function applyFilter() {
+    let visible = 0;
+
+    publicCards.forEach((card) => {
+      const tags = (card.dataset.tags || '').split(/\s+/);
+      const haystack = card.textContent.toLowerCase();
+      const okTag = activeFilter === 'all' || tags.includes(activeFilter);
+      const okQuery = !query || haystack.includes(query);
+      const show = okTag && okQuery;
+
+      card.classList.toggle('is-hidden', !show);
+      if (show) visible++;
+    });
+
+    if (emptyState) emptyState.style.display = visible ? 'none' : 'block';
+    if (hint) hint.textContent = `Aşağı / yukarı kaydır · ${visible} proje`;
+
+    /* gizlenen kartların çerçeve kalıntısını temizle */
+    ensureLoop();
+  }
+
+  chips.forEach((chip) => {
+    chip.addEventListener('click', () => {
+      chips.forEach((c) => c.classList.remove('active'));
+      chip.classList.add('active');
+      activeFilter = chip.dataset.filter;
+      applyFilter();
+    });
+  });
+
+  if (searchInput) {
+    searchInput.addEventListener('input', () => {
+      query = searchInput.value.trim().toLowerCase();
+      applyFilter();
+    });
+    searchInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        searchInput.value = '';
+        query = '';
+        applyFilter();
+      }
+    });
+  }
+
+  applyFilter();
+  /* ═══════════════════════════════════════════════════ */
 
   lastScrollTime = performance.now();
   ensureLoop();
